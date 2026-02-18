@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Club Comptable — Révision Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1014;--s1:#141820;--s2:#1a1f2a;--s3:#202836;--b1:#252d3d;--b2:#2e3a50;--b3:#3a4a65;--acc:#4f9eff;--acc2:#38d9a9;--acc3:#ffd43b;--acc4:#ff6b6b;--acc5:#cc5de8;--txt:#c9d1e0;--txt2:#7a8aa0;--txt3:#3e4e65;--green:#40c057;--red:#fa5252;--orange:#fd7e14;--yellow:#ffd43b;--blue:#4f9eff;--purple:#cc5de8;--r:8px;--r2:12px;--font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);font-size:13px;}
+.app{display:flex;height:100vh;}
+.sidebar{width:242px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.sidebar-logo{padding:14px 14px 10px;border-bottom:1px solid var(--b1);}
+.logo-mark{display:flex;align-items:center;gap:8px;}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-weight:700;font-size:13px;color:#fff;}
+.logo-sub{font-size:9px;color:var(--txt2);letter-spacing:1.5px;text-transform:uppercase;}
+.dossier-card{margin:8px 10px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:9px 11px;}
+.dc-name{font-weight:700;font-size:12px;color:#fff;}
+.dc-meta{font-size:10px;color:var(--txt2);margin-top:1px;}
+.dc-status{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:2px 7px;border-radius:4px;background:rgba(253,126,20,.15);color:var(--orange);border:1px solid rgba(253,126,20,.3);}
+.dc-status.sup{background:rgba(79,158,255,.12);color:var(--blue);border-color:rgba(79,158,255,.25);}
+.dc-status.val{background:rgba(64,192,87,.12);color:var(--green);border-color:rgba(64,192,87,.25);}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:4px 0 10px;}
+.nav-grp{padding:10px 12px 3px;font-size:9px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:2px;}
+.nav-btn{display:flex;align-items:center;gap:7px;padding:6px 9px;margin:1px 5px;border-radius:5px;cursor:pointer;color:var(--txt2);font-size:12px;border:none;background:transparent;width:calc(100% - 10px);text-align:left;font-family:var(--font);transition:all .1s;}
+.nav-btn:hover{background:var(--s2);color:var(--txt);}
+.nav-btn.active{background:rgba(79,158,255,.12);color:var(--blue);font-weight:600;}
+.nav-btn .ic{width:19px;height:19px;border-radius:4px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.nav-btn.active .ic{background:rgba(79,158,255,.2);}
+.nb{margin-left:auto;font-family:var(--mono);font-size:9px;background:var(--s2);padding:1px 5px;border-radius:8px;flex-shrink:0;color:var(--txt2);}
+.nb.ok{background:rgba(64,192,87,.15);color:var(--green);}
+.nb.w{background:rgba(253,126,20,.15);color:var(--orange);}
+.nb.er{background:rgba(250,82,82,.15);color:var(--red);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--b1);padding:0 18px;height:44px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.tb-title{font-weight:600;font-size:13px;color:#fff;flex:1;}
+.wf{display:flex;align-items:center;}
+.wf-s{display:flex;align-items:center;gap:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--txt2);border:1px solid var(--b1);background:var(--s2);}
+.wf-s:first-child{border-radius:5px 0 0 5px;}.wf-s:last-child{border-radius:0 5px 5px 0;}
+.wf-s.active{background:rgba(79,158,255,.15);color:var(--blue);border-color:rgba(79,158,255,.4);}
+.wf-s.done{background:rgba(64,192,87,.1);color:var(--green);border-color:rgba(64,192,87,.3);}
+.wf-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7;}
+.page{flex:1;overflow-y:auto;padding:18px 22px;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{background:var(--s2);color:var(--txt2);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--b2);}
+.tbl th.r,.tbl td.r{text-align:right;}
+.tbl td{padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--txt);}
+.tbl td.mono{font-family:var(--mono);font-size:11px;}
+.tbl tbody tr:hover{background:var(--s2);}
+.tbl .trg td{background:var(--s2);color:var(--txt2);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:5px 9px;}
+.tbl .trt td{background:var(--s1);font-weight:700;font-size:12px;border-top:1px solid var(--b2);}
+.nd{color:#74c0fc;font-family:var(--mono);font-size:11px;}
+.nc{color:#8ce99a;font-family:var(--mono);font-size:11px;}
+.ns{color:var(--txt2);font-family:var(--mono);font-size:11px;}
+.nsd{color:var(--yellow);font-family:var(--mono);font-size:11px;}
+.nsc{color:var(--acc2);font-family:var(--mono);font-size:11px;}
+.nz{color:var(--txt3);font-family:var(--mono);}
+.panel{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);overflow:hidden;margin-bottom:14px;}
+.phd{display:flex;align-items:center;gap:7px;padding:10px 13px;border-bottom:1px solid var(--b1);background:var(--s2);}
+.phd h3{font-size:12px;font-weight:700;color:#fff;flex:1;}
+.pbd{padding:12px 14px;}
+.krow{display:grid;gap:10px;margin-bottom:14px;}
+.krow.c4{grid-template-columns:repeat(4,1fr);}
+.krow.c3{grid-template-columns:repeat(3,1fr);}
+.krow.c2{grid-template-columns:repeat(2,1fr);}
+.kpi{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:11px 13px;}
+.kl{font-size:9px;color:var(--txt2);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:4px;}
+.kv{font-family:var(--mono);font-size:18px;font-weight:500;color:#fff;}
+.ks{font-size:10px;color:var(--txt2);margin-top:2px;}
+.ku{color:var(--green);}.kd{color:var(--red);}.kw{color:var(--orange);}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.bok{background:rgba(64,192,87,.12);color:var(--green);border:1px solid rgba(64,192,87,.25);}
+.bw{background:rgba(253,126,20,.12);color:var(--orange);border:1px solid rgba(253,126,20,.3);}
+.ber{background:rgba(250,82,82,.12);color:var(--red);border:1px solid rgba(250,82,82,.3);}
+.bi{background:rgba(79,158,255,.1);color:var(--blue);border:1px solid rgba(79,158,255,.25);}
+.bp{background:rgba(204,93,232,.1);color:var(--purple);border:1px solid rgba(204,93,232,.25);}
+.alert{display:flex;gap:8px;padding:9px 12px;border-radius:var(--r);margin-bottom:9px;font-size:12px;line-height:1.6;}
+.ae{background:rgba(250,82,82,.08);border:1px solid rgba(250,82,82,.2);}
+.aw{background:rgba(253,126,20,.07);border:1px solid rgba(253,126,20,.2);}
+.ai{background:rgba(79,158,255,.07);border:1px solid rgba(79,158,255,.18);}
+.aok{background:rgba(64,192,87,.07);border:1px solid rgba(64,192,87,.2);}
+.a-ico{flex-shrink:0;font-size:13px;}
+.alert strong{color:#fff;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .1s;}
+.bb{background:var(--acc);color:#fff;}.bb:hover{background:#3d8fe8;}
+.bg{background:var(--s2);color:var(--txt2);border:1px solid var(--b1);}.bg:hover{color:var(--txt);}
+.bgr{background:var(--green);color:#fff;}.bo{background:var(--orange);color:#fff;}
+.bsm{padding:4px 9px;font-size:10px;}.bxs{padding:2px 6px;font-size:9px;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:9px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.field input,.field select,.field textarea{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:5px;padding:6px 9px;font-size:12px;color:var(--txt);font-family:var(--font);outline:none;transition:border .1s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc);}
+.field textarea{resize:vertical;line-height:1.6;}
+.chkrow{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:var(--r);background:var(--s1);border:1px solid var(--b1);margin-bottom:7px;cursor:pointer;transition:all .1s;}
+.chkrow:hover{border-color:var(--b2);background:var(--s2);}
+.chkrow.done{background:rgba(64,192,87,.04);border-color:rgba(64,192,87,.2);}
+.chkbox{width:15px;height:15px;border:1.5px solid var(--b2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .1s;}
+.chkrow.done .chkbox{background:var(--green);border-color:var(--green);}
+.chkbox svg{display:none;}.chkrow.done .chkbox svg{display:block;}
+.chkl{font-size:12px;font-weight:500;color:var(--txt);line-height:1.5;}
+.chkrow.done .chkl{color:var(--txt2);text-decoration:line-through;}
+.chkd{font-size:11px;color:var(--txt2);margin-top:2px;line-height:1.5;font-family:var(--mono);}
+.chklinks{margin-top:4px;display:flex;flex-wrap:wrap;gap:3px;}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:600;font-family:var(--mono);cursor:pointer;transition:all .1s;border:1px solid transparent;}
+.cbl{background:rgba(79,158,255,.1);color:var(--blue);border-color:rgba(79,158,255,.2);}.cbl:hover{background:rgba(79,158,255,.2);}
+.cgr{background:rgba(64,192,87,.1);color:var(--green);border-color:rgba(64,192,87,.2);}.cgr:hover{background:rgba(64,192,87,.2);}
+.prog{display:flex;align-items:center;gap:9px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:9px 13px;margin-bottom:12px;}
+.prog-bar{flex:1;height:4px;background:var(--b1);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .4s;}
+.prog-pct{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--acc);min-width:30px;}
+.prog-lbl{font-family:var(--mono);font-size:10px;color:var(--txt2);min-width:55px;text-align:right;}
+.annot{background:rgba(253,212,59,.05);border:1px solid rgba(253,212,59,.15);border-radius:5px;padding:6px 9px;margin-top:5px;}
+.annot textarea{background:transparent;border:none;color:var(--txt);font-size:11px;font-family:var(--font);width:100%;resize:none;outline:none;line-height:1.6;}
+.annot textarea::placeholder{color:var(--txt3);}
+.ltr-row{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:5px;border:1px solid transparent;margin-bottom:2px;cursor:pointer;transition:all .1s;}
+.ltr-row:hover{background:var(--s2);}
+.ltr-row.lettre{background:rgba(64,192,87,.04);border-color:rgba(64,192,87,.15);}
+.ltr-mark{width:18px;height:18px;border-radius:3px;border:1.5px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;font-family:var(--mono);transition:all .1s;}
+.ltr-row.lettre .ltr-mark{background:rgba(64,192,87,.2);border-color:var(--green);color:var(--green);}
+.rf-line{display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px solid rgba(255,255,255,.025);}
+.rf-lib{flex:1;font-size:12px;}
+.rf-mt{font-family:var(--mono);font-size:12px;min-width:90px;text-align:right;}
+.rf-edit{font-family:var(--mono);font-size:11px;background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:3px 7px;color:var(--txt);width:100px;text-align:right;outline:none;}
+.rf-edit:focus{border-color:var(--acc);}
+.rf-sec{background:var(--s2);padding:5px 9px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);}
+.rf-tot{background:var(--s2);font-weight:700;}.rf-tot .rf-lib{color:#fff;}.rf-tot .rf-mt{color:var(--yellow);}
+.tva-box{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:11px 13px;margin-bottom:9px;}
+.tva-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);margin-bottom:7px;}
+.tva-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:12px;}
+.tva-lib{flex:1;}.tva-mt{font-family:var(--mono);font-size:12px;min-width:80px;text-align:right;}
+.ns-sec{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:10px;overflow:hidden;}
+.ns-hd{display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--s2);border-bottom:1px solid var(--b1);}
+.ns-hd span{font-size:11px;font-weight:700;color:#fff;flex:1;}
+.ns-body{padding:10px 13px;}
+.ns-body textarea{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:5px;padding:8px 10px;font-size:12px;color:var(--txt);font-family:var(--font);outline:none;resize:vertical;line-height:1.6;min-height:75px;}
+.ns-body textarea:focus{border-color:var(--acc);}
+.ns-body textarea::placeholder{color:var(--txt3);}
+.fl-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1);}
+.fl-row:last-child{border-bottom:none;}
+.fl-label{min-width:180px;font-size:11px;font-weight:600;color:var(--txt2);}
+.fl-val{flex:1;font-size:12px;}
+.fl-s{display:flex;gap:5px;}
+.fl-btn{padding:3px 9px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--b1);background:var(--s2);color:var(--txt2);font-family:var(--font);transition:all .1s;}
+.fl-btn.fok{background:rgba(64,192,87,.15);border-color:rgba(64,192,87,.4);color:var(--green);}
+.fl-btn.fko{background:rgba(250,82,82,.12);border-color:rgba(250,82,82,.35);color:var(--red);}
+.fl-btn.fnr{background:rgba(253,126,20,.12);border-color:rgba(253,126,20,.3);color:var(--orange);}
+.dp-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:6px;border:1px solid var(--b1);background:var(--s1);margin-bottom:6px;}
+.dp-ico{width:30px;height:30px;border-radius:6px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.dp-lib{flex:1;}.dp-name{font-size:12px;font-weight:600;color:#fff;}.dp-meta{font-size:10px;color:var(--txt2);margin-top:1px;}
+.gl-acc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:9px;overflow:hidden;}
+.gl-hd{display:flex;align-items:center;gap:9px;padding:8px 12px;background:var(--s2);cursor:pointer;transition:background .1s;}
+.gl-hd:hover{background:var(--s3);}
+.gl-num{font-family:var(--mono);font-size:12px;color:var(--acc3);min-width:65px;}
+.gl-nom{font-size:12px;font-weight:600;flex:1;}
+.gl-sol{font-family:var(--mono);font-size:12px;margin-left:auto;}
+.gl-chev{color:var(--txt2);font-size:10px;transition:transform .2s;margin-left:6px;}
+.gl-chev.open{transform:rotate(180deg);}
+.gl-body{display:none;}.gl-body.open{display:block;}
+.rap-item{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:5px;cursor:pointer;border:1px solid transparent;transition:all .1s;}
+.rap-item:hover{background:var(--s2);}
+.rap-item.ptr{background:rgba(64,192,87,.05);border-color:rgba(64,192,87,.15);}
+.rap-chk{width:13px;height:13px;border:1.5px solid var(--b2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;}
+.rap-item.ptr .rap-chk{background:var(--green);border-color:var(--green);color:#fff;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.srch{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 9px;margin-bottom:11px;}
+.srch input{background:transparent;border:none;color:var(--txt);font-size:12px;font-family:var(--font);outline:none;flex:1;}
+.srch input::placeholder{color:var(--txt3);}
+.divider{height:1px;background:var(--b1);margin:12px 0;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--s1);}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:var(--r2);width:820px;max-width:95vw;max-height:87vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.7);}
+.mhd{display:flex;align-items:center;gap:9px;padding:12px 17px;border-bottom:1px solid var(--b1);background:var(--s2);}
+.mhd h3{font-size:13px;font-weight:700;color:#fff;flex:1;}
+.mcl{background:var(--s1);border:1px solid var(--b1);color:var(--txt2);width:24px;height:24px;border-radius:5px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;font-family:var(--font);}
+.mbd{overflow-y:auto;padding:16px 18px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">📊</div>
+      <div><div class="logo-text">Le Club Comptable</div><div class="logo-sub">Révision dossier</div></div>
+    </div>
+  </div>
+  <div class="dossier-card">
+    <div class="dc-name">BATIPRO SAS</div>
+    <div class="dc-meta">Clôture 31/12/2024 · BTP · CA 1,2 M€</div>
+    <div class="dc-meta">Collaborateur : M. DUPONT</div>
+    <div class="dc-status" id="wf-badge">● En révision</div>
+  </div>
+  <div class="sidebar-scroll">
+    <div class="nav-grp">Dossier</div>
+    <button class="nav-btn active" onclick="nav('dp',this)"><span class="ic">📁</span>Dossier permanent</button>
+    <button class="nav-btn" onclick="nav('prod',this)"><span class="ic">📋</span>Tableau de production</button>
+    <div class="nav-grp">Comptabilité</div>
+    <button class="nav-btn" onclick="nav('balance',this)"><span class="ic">⚖️</span>Balance générale<span class="nb er" id="nb-bal">7⚠</span></button>
+    <button class="nav-btn" onclick="nav('gl',this)"><span class="ic">📖</span>Grand livre</button>
+    <button class="nav-btn" onclick="nav('lettrage',this)"><span class="ic">🔗</span>Lettrage comptes</button>
+    <button class="nav-btn" onclick="nav('rap',this)"><span class="ic">🏦</span>Rappr. bancaire</button>
+    <button class="nav-btn" onclick="nav('releve',this)"><span class="ic">🧾</span>Relevé bancaire</button>
+    <button class="nav-btn" onclick="nav('analytique',this)"><span class="ic">📊</span>Revue analytique</button>
+    <div class="nav-grp">Fiscal</div>
+    <button class="nav-btn" onclick="nav('rfiscal',this)"><span class="ic">🧮</span>Résultat fiscal<span class="nb w" id="nb-rf">À faire</span></button>
+    <button class="nav-btn" onclick="nav('tva',this)"><span class="ic">💶</span>Cadrage TVA<span class="nb er" id="nb-tva">Écart</span></button>
+    <div class="nav-grp">Cycles de révision</div>
+    <button class="nav-btn" onclick="nav('cyc_regularite',this)"><span class="ic">📋</span>Régularité<span class="nb" id="nb-regularite">0/6</span></button>
+    <button class="nav-btn" onclick="nav('cyc_tresorerie',this)"><span class="ic">🏦</span>Trésorerie<span class="nb" id="nb-tresorerie">0/6</span></button>
+    <button class="nav-btn" onclick="nav('cyc_clients',this)"><span class="ic">📈</span>Clients/Ventes<span class="nb" id="nb-clients">0/5</span></button>
+    <button class="nav-btn" onclick="nav('cyc_achats',this)"><span class="ic">🛒</span>Achats/Fourn.<span class="nb" id="nb-achats">0/4</span></button>
+    <button class="nav-btn" onclick="nav('cyc_charges',this)"><span class="ic">⚡</span>Charges ext.<span class="nb" id="nb-charges">0/7</span></button>
+    <button class="nav-btn" onclick="nav('cyc_immo',this)"><span class="ic">🏭</span>Immobilisation<span class="nb" id="nb-immo">0/6</span></button>
+    <button class="nav-btn" onclick="nav('cyc_personnel',this)"><span class="ic">👥</span>Personnel<span class="nb" id="nb-personnel">0/7</span></button>
+    <button class="nav-btn" onclick="nav('cyc_etat',this)"><span class="ic">🏛</span>État/Fiscal<span class="nb" id="nb-etat">0/7</span></button>
+    <button class="nav-btn" onclick="nav('cyc_capitaux',this)"><span class="ic">💰</span>Capitaux propres<span class="nb" id="nb-capitaux">0/5</span></button>
+    <div class="nav-grp">Clôture</div>
+    <button class="nav-btn" onclick="nav('synthese',this)"><span class="ic">📝</span>Note de synthèse</button>
+    <button class="nav-btn" onclick="nav('fjur',this)"><span class="ic">⚖️</span>Fiche juridique</button>
+    <button class="nav-btn" onclick="nav('fliaison',this)"><span class="ic">🔄</span>Fiche de liaison<span class="nb w" id="nb-fl">Collab</span></button>
+    <button class="nav-btn" onclick="nav('supervision',this)"><span class="ic">👁</span>Supervision</button>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">Dossier Permanent</div>
+    <div class="wf">
+      <div class="wf-s active" id="wfs-collab"><span class="wf-dot"></span>Collaborateur</div>
+      <div class="wf-s" id="wfs-manager">Manager</div>
+      <div class="wf-s" id="wfs-associe">Associé</div>
+      <div class="wf-s" id="wfs-envoye">Envoi</div>
+    </div>
+    <button class="btn bg bsm" onclick="if(confirm('Réinitialiser toutes les données ?'))resetAll()">⟳ Réinit.</button>
+  </div>
+  <div class="page" id="page"></div>
+</div>
+</div>
+<div class="modal-bg" id="modal-gl">
+  <div class="modal">
+    <div class="mhd"><span id="mgl-num" style="font-family:var(--mono);color:var(--acc3);"></span><h3 id="mgl-title"></h3><button class="mcl" onclick="closeModal('modal-gl')">✕</button></div>
+    <div class="mbd" id="mgl-body"></div>
+  </div>
+</div>
+<script>
+// ═══ DONNÉES ═══════════════════════════════════════════════════════════
+const BAL=[
+  ["101000","Capital social",0,50000,-50000,-50000,null],
+  ["106100","Réserve légale",0,5000,-5000,-5000,null],
+  ["110000","Report à nouveau",0,28450,-28450,-21230,null],
+  ["120000","Résultat de l'exercice",0,0,0,54622,"info"],
+  ["164100","Emprunt BNP — véhicule",6120,0,-18240,-24360,null],
+  ["164200","Emprunt CA — matériel",9650,0,-32150,-41800,null],
+  ["213100","Constructions",185000,0,185000,185000,null],
+  ["215100","Matériel industriel",243600,0,243600,198400,null],
+  ["215400","Matériel de transport",87500,0,87500,87500,null],
+  ["218400","Mobilier bureau",14200,0,14200,14200,null],
+  ["231000","Immobilisations en cours",24800,0,24800,0,"warn"],
+  ["261000","Titres participation SOPROBAT",15000,0,15000,15000,null],
+  ["280130","Amort. constructions",0,37000,-37000,-30400,null],
+  ["281510","Amort. matériel ind.",0,148200,-148200,-122400,null],
+  ["281540","Amort. matériel transport",0,63750,-63750,-52500,null],
+  ["281840","Amort. mobilier",0,11360,-11360,-9920,null],
+  ["296000","Dépréc. titres SOPROBAT",0,3000,-3000,0,"warn"],
+  ["321000","Matières premières",38420,0,38420,31200,null],
+  ["355000","En-cours production chantiers",67340,0,67340,52100,null],
+  ["391000","Dépréc. matières premières",0,2100,-2100,0,"warn"],
+  ["401000","Fournisseurs",0,84320,-84320,-71450,null],
+  ["408000","FNP — Factures non parvenues",0,18740,-18740,-14220,null],
+  ["409100","Acomptes fournisseurs",3200,0,3200,0,null],
+  ["411000","Clients",142680,0,142680,118920,null],
+  ["411200","Clients douteux",18500,0,18500,8400,"warn"],
+  ["418000","FAE — Factures à établir",24600,0,24600,19800,null],
+  ["419100","Acomptes clients reçus",0,8400,-8400,-5200,null],
+  ["421000","Personnel — rémunérations dues",0,34820,-34820,-32400,null],
+  ["425000","Acomptes sur salaires",2400,0,2400,0,"warn"],
+  ["431000","Sécurité sociale",0,18420,-18420,-17800,null],
+  ["437000","Autres organismes sociaux",0,6240,-6240,-5980,null],
+  ["441000","État — IS",0,0,0,-18200,"error"],
+  ["445100","TVA collectée",0,46820,-46820,-41200,null],
+  ["445620","TVA déduct. charges",22410,0,22410,19840,null],
+  ["445640","TVA déduct. immos",3600,0,3600,0,null],
+  ["445710","TVA à décaisser",0,4210,-4210,-3180,null],
+  ["447000","Autres impôts et taxes",0,2840,-2840,-2640,null],
+  ["451000","Groupe SOPROBAT",18600,0,18600,0,"warn"],
+  ["455100","C/C associé M. FONTAINE",0,42000,-42000,-36000,null],
+  ["467000","Débiteurs divers",4200,0,4200,0,"info"],
+  ["471000","Comptes d'attente débiteurs",12850,0,12850,4200,"error"],
+  ["486000","Charges constatées d'avance",3840,0,3840,2900,null],
+  ["487000","Produits constatés d'avance",0,1200,-1200,-980,null],
+  ["512100","Banque BNP Paribas",124580,0,124580,98420,null],
+  ["512200","Banque Crédit Agricole",43210,0,43210,38640,null],
+  ["512300","Banque LCL — placement",25000,0,25000,25000,"info"],
+  ["530000","Caisse",3420,0,3420,2840,null],
+  ["601000","Achats mat. premières",428500,0,428500,392100,null],
+  ["604000","Achats sous-traitants",187200,0,187200,162400,null],
+  ["606100","Fournitures non stockables",18420,0,18420,16200,null],
+  ["606200","Carburants",8240,0,8240,7840,null],
+  ["611000","Sous-traitance générale",24600,0,24600,18400,null],
+  ["613200","Locations immobilières",36000,0,36000,36000,null],
+  ["615100","Entretien réparations",22840,0,22840,19200,null],
+  ["616000","Primes d'assurances",12480,0,12480,11800,null],
+  ["618100","Télécom et internet",4200,0,4200,3960,null],
+  ["622600","Honoraires expert-comptable",14400,0,14400,13200,null],
+  ["622700","Honoraires avocats",8400,0,8400,2400,"warn"],
+  ["623100","Publicité",3600,0,3600,4200,null],
+  ["624000","Transports de biens",6840,0,6840,5920,null],
+  ["625100","Déplacements hébergement",9240,0,9240,8400,null],
+  ["625600","IK — Indemnités kilométriques",4800,0,4800,4200,null],
+  ["626000","Frais postaux",840,0,840,720,null],
+  ["627000","Services bancaires",1680,0,1680,1560,null],
+  ["631000","Taxe apprentissage",2100,0,2100,1980,null],
+  ["635100","CFE",3840,0,3840,3600,null],
+  ["635200","CVAE",0,0,0,0,"error"],
+  ["637100","Autres impôts et taxes",1200,0,1200,1080,null],
+  ["641100","Salaires bruts",384000,0,384000,352800,null],
+  ["641200","Primes",24000,0,24000,18000,null],
+  ["645100","Cotisations sociales",168000,0,168000,154200,null],
+  ["645500","Cotisations TNS dirigeant",28400,0,28400,26800,null],
+  ["651000","Redevances crédit-bail LOA",18000,0,18000,18000,null],
+  ["661100","Intérêts emprunts",4820,0,4820,6240,null],
+  ["671000","Charges exceptionnelles",2400,0,2400,0,"info"],
+  ["681120","DAP constructions",6600,0,6600,6600,null],
+  ["681150","DAP matériel ind.",28800,0,28800,26400,null],
+  ["681154","DAP matériel transport",11250,0,11250,11250,null],
+  ["681184","DAP mobilier",1440,0,1440,1440,null],
+  ["686000","DAP dépréciations",5100,0,5100,0,"warn"],
+  ["701100","Ventes travaux neufs",0,824600,-824600,-742400,null],
+  ["701200","Ventes rénovation",0,312400,-312400,-284200,null],
+  ["704000","Travaux en régie",0,48600,-48600,-42800,null],
+  ["706000","Prestations diverses",0,18200,-18200,-14400,null],
+  ["708500","RFA reçus",0,2400,-2400,-1800,null],
+  ["758000","Produits divers",0,1800,-1800,0,null],
+  ["761000","Produits financiers",0,480,-480,-320,null],
+];
+
+const GL={
+  "512100":{nom:"Banque BNP Paribas",e:[
+    {d:"02/01/24",l:"Solde à-nouveau",r:"AN",db:98420,cr:0},
+    {d:"10/01/24",l:"Règlement RODIN IMMO fact.23104",r:"VIR001",db:18400,cr:0},
+    {d:"15/01/24",l:"Règlement fournisseur MATEBAT",r:"CHQ0412",db:0,cr:14200},
+    {d:"22/01/24",l:"Prélèvement loyer atelier",r:"PRLV01",db:0,cr:3000},
+    {d:"31/01/24",l:"Virement salaires janvier",r:"VIR021",db:0,cr:34820},
+    {d:"05/02/24",l:"Règlement TVA décembre 2023",r:"FISC01",db:0,cr:3180},
+    {d:"14/02/24",l:"Encaissement chèque CLI MOREAU",r:"CHQ0118",db:24600,cr:0},
+    {d:"28/02/24",l:"Prélèvement URSSAF",r:"PRLV02",db:0,cr:18420},
+    {d:"15/03/24",l:"Virement BOUYGUES IMMO",r:"VIR042",db:48200,cr:0},
+    {d:"20/03/24",l:"Règlement PROBTP",r:"VIR043",db:0,cr:22400},
+    {d:"31/03/24",l:"Virement salaires mars",r:"VIR051",db:0,cr:35200},
+    {d:"10/06/24",l:"Acompte MAIRIE CARCASSONNE",r:"VIR102",db:42000,cr:0},
+    {d:"30/09/24",l:"Règlement DALKIA SA",r:"VIR218",db:38400,cr:0},
+    {d:"15/11/24",l:"Remboursement emprunt BNP K+I",r:"PRLV44",db:0,cr:6960},
+    {d:"31/12/24",l:"Virement salaires décembre",r:"VIR312",db:0,cr:35200},
+    {d:"31/12/24",l:"Écriture rapprochement ERB",r:"ERB24",db:27940,cr:0},
+  ]},
+  "411000":{nom:"Clients",e:[
+    {d:"01/01/24",l:"Solde à-nouveau",r:"AN",db:118920,cr:0},
+    {d:"08/01/24",l:"Fact.24001 RODIN IMMO — ravalement",r:"FA24001",db:18400,cr:0},
+    {d:"10/01/24",l:"Règlement RODIN IMMO fact.23104",r:"VIR001",db:0,cr:18400},
+    {d:"15/02/24",l:"Fact.24012 MAIRIE CARCASSONNE",r:"FA24012",db:52800,cr:0},
+    {d:"20/02/24",l:"Fact.24013 SCI LES PINS",r:"FA24013",db:14400,cr:0},
+    {d:"28/02/24",l:"Règlement SCI LES PINS",r:"VIR031",db:0,cr:14400},
+    {d:"10/03/24",l:"Fact.24021 DALKIA SA",r:"FA24021",db:38400,cr:0},
+    {d:"15/04/24",l:"Acompte MAIRIE CARCASSONNE",r:"VIR102",db:0,cr:42000},
+    {d:"30/06/24",l:"Fact.24067 NEXITY HABITAT",r:"FA24067",db:72400,cr:0},
+    {d:"30/09/24",l:"Règlement DALKIA SA",r:"VIR219",db:0,cr:38400},
+    {d:"15/10/24",l:"Fact.24098 M.CAZALS (part.)",r:"FA24098",db:8400,cr:0},
+    {d:"30/11/24",l:"Règlement partiel NEXITY",r:"VIR301",db:0,cr:48400},
+    {d:"15/12/24",l:"Fact.24112 MAIRIE CARC. solde",r:"FA24112",db:18560,cr:0},
+    {d:"31/12/24",l:"Fact.24118 VINCI CONSTRUCTION",r:"FA24118",db:24000,cr:0},
+    {d:"31/12/24",l:"Transfert créances douteuses OD42",r:"OD42",db:0,cr:18500},
+    {d:"31/12/24",l:"FAE chantier NEXITY OD80",r:"OD80",db:24600,cr:0},
+    {d:"31/12/24",l:"Extourne FAE N-1 OD81",r:"OD81",db:0,cr:19800},
+    {d:"31/12/24",l:"Acomptes clients OD82",r:"OD82",db:0,cr:8400},
+  ]},
+  "401000":{nom:"Fournisseurs",e:[
+    {d:"01/01/24",l:"Solde à-nouveau",r:"AN",db:0,cr:71450},
+    {d:"08/01/24",l:"Fact.MATEBAT — béton",r:"MAT001",db:0,cr:14200},
+    {d:"15/01/24",l:"Règlement MATEBAT",r:"CHQ412",db:14200,cr:0},
+    {d:"31/01/24",l:"Fact.POINT P — fournitures",r:"PP042",db:0,cr:22480},
+    {d:"14/02/24",l:"Fact.LOXAM — échafaudage",r:"LOX01",db:0,cr:8400},
+    {d:"20/02/24",l:"Règlement POINT P",r:"PP-VIR01",db:22480,cr:0},
+    {d:"28/02/24",l:"Règlement LOXAM",r:"CHQ438",db:8400,cr:0},
+    {d:"10/03/24",l:"Fact.LAFARGE — ciment",r:"LAF01",db:0,cr:18640},
+    {d:"15/03/24",l:"Fact.PROBTP — sous-traitant",r:"PRO01",db:0,cr:22400},
+    {d:"20/03/24",l:"Règlement LAFARGE",r:"VIR-LAF01",db:18640,cr:0},
+    {d:"31/03/24",l:"Règlement PROBTP",r:"VIR-PRO01",db:22400,cr:0},
+    {d:"30/06/24",l:"Fact.POINT P — chantier NEXITY",r:"PP098",db:0,cr:42800},
+    {d:"31/07/24",l:"Règlement POINT P",r:"PP-VIR02",db:38400,cr:0},
+    {d:"30/09/24",l:"Fact.ELECT.MIDI — sous-traitant",r:"EM01",db:0,cr:28400},
+    {d:"31/10/24",l:"Règlement ELECTRICITE MIDI",r:"CHQ612",db:28400,cr:0},
+    {d:"30/11/24",l:"Fact.MATEBAT — matériaux déc.",r:"MAT042",db:0,cr:18480},
+    {d:"31/12/24",l:"FNP POINT P — fact.non parvenue",r:"OD50",db:0,cr:9990},
+  ]},
+  "471000":{nom:"Comptes d'attente débiteurs",e:[
+    {d:"01/01/24",l:"Solde à-nouveau (non apuré N-1)",r:"AN",db:4200,cr:0},
+    {d:"15/03/24",l:"Dépense CB non allouée — chantier inconnu",r:"CB-INC01",db:3800,cr:0},
+    {d:"20/06/24",l:"Virement émis — bénéficiaire non identifié",r:"VIR-INC42",db:2400,cr:0},
+    {d:"30/09/24",l:"Paiement fournisseur — facture manquante",r:"CHQ-INC02",db:2450,cr:0},
+  ]},
+  "641100":{nom:"Salaires bruts",e:[
+    {d:"31/01/24",l:"Paie janvier — 10 salariés",r:"PAIE01",db:32000,cr:0},
+    {d:"29/02/24",l:"Paie février",r:"PAIE02",db:32000,cr:0},
+    {d:"31/03/24",l:"Paie mars",r:"PAIE03",db:32000,cr:0},
+    {d:"30/04/24",l:"Paie avril",r:"PAIE04",db:32000,cr:0},
+    {d:"31/05/24",l:"Paie mai",r:"PAIE05",db:32000,cr:0},
+    {d:"30/06/24",l:"Paie juin",r:"PAIE06",db:32000,cr:0},
+    {d:"31/07/24",l:"Paie juillet",r:"PAIE07",db:32000,cr:0},
+    {d:"31/08/24",l:"Paie août",r:"PAIE08",db:32000,cr:0},
+    {d:"30/09/24",l:"Paie septembre",r:"PAIE09",db:32000,cr:0},
+    {d:"31/10/24",l:"Paie octobre",r:"PAIE10",db:32000,cr:0},
+    {d:"30/11/24",l:"Paie novembre",r:"PAIE11",db:32000,cr:0},
+    {d:"31/12/24",l:"Paie décembre",r:"PAIE12",db:32000,cr:0},
+  ]},
+  "455100":{nom:"C/C associé M. FONTAINE",e:[
+    {d:"01/01/24",l:"Solde à-nouveau",r:"AN",db:0,cr:36000},
+    {d:"28/02/24",l:"Versement gérance fév.",r:"DIR02",db:0,cr:2000},
+    {d:"31/03/24",l:"Versement gérance mars",r:"DIR03",db:0,cr:2000},
+    {d:"30/04/24",l:"Versement gérance avr.",r:"DIR04",db:0,cr:2000},
+    {d:"31/12/24",l:"Solde au 31/12/24",r:"",db:0,cr:0},
+  ]},
+
+  "645100":{nom:"Cotisations sociales patronales",e:[
+    {d:"31/01/24",l:"Charges sociales janvier — URSSAF",r:"URF01",db:14000,cr:0},
+    {d:"29/02/24",l:"Charges sociales février — URSSAF",r:"URF02",db:14000,cr:0},
+    {d:"31/03/24",l:"Charges sociales mars — URSSAF",r:"URF03",db:14000,cr:0},
+    {d:"30/04/24",l:"Charges sociales avril — URSSAF",r:"URF04",db:14000,cr:0},
+    {d:"31/05/24",l:"Charges sociales mai — URSSAF",r:"URF05",db:14000,cr:0},
+    {d:"30/06/24",l:"Charges sociales juin — URSSAF",r:"URF06",db:14000,cr:0},
+    {d:"31/07/24",l:"Charges sociales juillet — URSSAF",r:"URF07",db:14000,cr:0},
+    {d:"31/08/24",l:"Charges sociales août — URSSAF",r:"URF08",db:14000,cr:0},
+    {d:"30/09/24",l:"Charges sociales septembre — URSSAF",r:"URF09",db:14000,cr:0},
+    {d:"31/10/24",l:"Charges sociales octobre — URSSAF",r:"URF10",db:14000,cr:0},
+    {d:"30/11/24",l:"Charges sociales novembre — URSSAF",r:"URF11",db:14000,cr:0},
+    {d:"31/12/24",l:"Charges sociales décembre — URSSAF",r:"URF12",db:14000,cr:0},
+  ]},
+  "431000":{nom:"Sécurité sociale — dettes",e:[
+    {d:"01/01/24",l:"Solde à-nouveau",r:"AN",db:0,cr:17800},
+    {d:"15/01/24",l:"Règlement URSSAF — cotis. déc. 2023",r:"PRLV-URF12",db:17800,cr:0},
+    {d:"31/01/24",l:"Cotisations sociales janvier dues",r:"URF01",db:0,cr:14000},
+    {d:"15/02/24",l:"Règlement URSSAF — cotis. janv.",r:"PRLV-URF01",db:14000,cr:0},
+    {d:"29/02/24",l:"Cotisations sociales février dues",r:"URF02",db:0,cr:14000},
+    {d:"15/03/24",l:"Règlement URSSAF — cotis. fév.",r:"PRLV-URF02",db:14000,cr:0},
+    {d:"31/03/24",l:"Cotisations sociales mars dues",r:"URF03",db:0,cr:14000},
+    {d:"15/04/24",l:"Règlement URSSAF — cotis. mars",r:"PRLV-URF03",db:14000,cr:0},
+    {d:"30/04/24",l:"Cotisations sociales avril dues",r:"URF04",db:0,cr:14000},
+    {d:"15/05/24",l:"Règlement URSSAF — cotis. avr.",r:"PRLV-URF04",db:14000,cr:0},
+    {d:"31/05/24",l:"Cotisations sociales mai dues",r:"URF05",db:0,cr:14000},
+    {d:"15/06/24",l:"Règlement URSSAF — cotis. mai",r:"PRLV-URF05",db:14000,cr:0},
+    {d:"30/06/24",l:"Cotisations sociales juin dues",r:"URF06",db:0,cr:14000},
+    {d:"15/07/24",l:"Règlement URSSAF — cotis. juin",r:"PRLV-URF06",db:14000,cr:0},
+    {d:"31/07/24",l:"Cotisations sociales juillet dues",r:"URF07",db:0,cr:14000},
+    {d:"15/08/24",l:"Règlement URSSAF — cotis. juil.",r:"PRLV-URF07",db:14000,cr:0},
+    {d:"31/08/24",l:"Cotisations sociales août dues",r:"URF08",db:0,cr:14000},
+    {d:"15/09/24",l:"Règlement URSSAF — cotis. août",r:"PRLV-URF08",db:14000,cr:0},
+    {d:"30/09/24",l:"Cotisations sociales sept. dues",r:"URF09",db:0,cr:14000},
+    {d:"15/10/24",l:"Règlement URSSAF — cotis. sept.",r:"PRLV-URF09",db:14000,cr:0},
+    {d:"31/10/24",l:"Cotisations sociales oct. dues",r:"URF10",db:0,cr:14000},
+    {d:"15/11/24",l:"Règlement URSSAF — cotis. oct.",r:"PRLV-URF10",db:14000,cr:0},
+    {d:"30/11/24",l:"Cotisations sociales nov. dues",r:"URF11",db:0,cr:14000},
+    {d:"15/12/24",l:"Règlement URSSAF — cotis. nov.",r:"PRLV-URF11",db:14000,cr:0},
+    {d:"31/12/24",l:"Cotisations sociales déc. dues",r:"URF12",db:0,cr:14000},
+  ]},
+  "701100":{nom:"Ventes travaux neufs",e:[
+    {d:"08/01/24",l:"Fact.24001 RODIN IMMO",r:"FA24001",db:0,cr:15333},
+    {d:"15/02/24",l:"Fact.24012 MAIRIE CARCASSONNE",r:"FA24012",db:0,cr:44000},
+    {d:"10/03/24",l:"Fact.24021 DALKIA SA",r:"FA24021",db:0,cr:32000},
+    {d:"31/03/24",l:"Fact.24028 BOUYGUES IMMO",r:"FA24028",db:0,cr:48200},
+    {d:"30/06/24",l:"Fact.24067 NEXITY HABITAT",r:"FA24067",db:0,cr:60333},
+    {d:"15/10/24",l:"Fact.24098 M.CAZALS",r:"FA24098",db:0,cr:7000},
+    {d:"15/12/24",l:"Fact.24112 MAIRIE — solde",r:"FA24112",db:0,cr:15467},
+    {d:"31/12/24",l:"Fact.24118 VINCI",r:"FA24118",db:0,cr:20000},
+    {d:"31/12/24",l:"Extourne FAE N-1 OD81",r:"OD81",db:16500,cr:0},
+    {d:"31/12/24",l:"FAE NEXITY solde OD80",r:"OD80",db:0,cr:20500},
+  ]},
+};
+
+const LTR={
+  "411000":{nom:"Clients",lignes:[
+    {id:"l1",d:"08/01/24",l:"Fact.24001 RODIN IMMO",r:"FA24001",mt:18400,lettre:"A"},
+    {id:"l2",d:"10/01/24",l:"Règlement RODIN IMMO fact.23104",r:"VIR001",mt:-18400,lettre:"A"},
+    {id:"l3",d:"15/02/24",l:"Fact.24012 MAIRIE CARCASSONNE",r:"FA24012",mt:52800,lettre:"B"},
+    {id:"l4",d:"15/04/24",l:"Acompte MAIRIE VIR102",r:"VIR102",mt:-42000,lettre:""},
+    {id:"l5",d:"15/12/24",l:"Fact.24112 MAIRIE solde",r:"FA24112",mt:18560,lettre:""},
+    {id:"l6",d:"20/02/24",l:"Fact.24013 SCI LES PINS",r:"FA24013",mt:14400,lettre:"C"},
+    {id:"l7",d:"28/02/24",l:"Règlement SCI LES PINS",r:"VIR031",mt:-14400,lettre:"C"},
+    {id:"l8",d:"30/06/24",l:"Fact.24067 NEXITY HABITAT",r:"FA24067",mt:72400,lettre:""},
+    {id:"l9",d:"30/11/24",l:"Règlement partiel NEXITY",r:"VIR301",mt:-48400,lettre:""},
+    {id:"l10",d:"15/10/24",l:"Fact.24098 M.CAZALS (>90j)",r:"FA24098",mt:8400,lettre:""},
+    {id:"l11",d:"31/12/24",l:"Fact.24118 VINCI",r:"FA24118",mt:24000,lettre:""},
+  ]},
+  "401000":{nom:"Fournisseurs",lignes:[
+    {id:"f1",d:"08/01/24",l:"Fact.MATEBAT MAT001",r:"MAT001",mt:-14200,lettre:"A"},
+    {id:"f2",d:"15/01/24",l:"Règlement MATEBAT CHQ412",r:"CHQ412",mt:14200,lettre:"A"},
+    {id:"f3",d:"31/01/24",l:"Fact.POINT P PP042",r:"PP042",mt:-22480,lettre:"B"},
+    {id:"f4",d:"20/02/24",l:"Règlement POINT P VIR01",r:"PP-VIR01",mt:22480,lettre:"B"},
+    {id:"f5",d:"14/02/24",l:"Fact.LOXAM LOX01",r:"LOX01",mt:-8400,lettre:"C"},
+    {id:"f6",d:"28/02/24",l:"Règlement LOXAM CHQ438",r:"CHQ438",mt:8400,lettre:"C"},
+    {id:"f7",d:"30/11/24",l:"Fact.MATEBAT MAT042",r:"MAT042",mt:-18480,lettre:""},
+    {id:"f8",d:"31/12/24",l:"FNP POINT P OD50",r:"OD50",mt:-9990,lettre:""},
+  ]},
+};
+
+let ltrState={};
+let rapState={cheques:{},virements:{}};
+let rfState={loa:4200,cadeaux:350,amendes:0,ik_nj:0,autres:0,deductions:0};
+
+// ═══ STATE ════════════════════════════════════════════════════════════
+const CYCLE_IDS=['regularite','tresorerie','clients','achats','charges','immo','personnel','etat','capitaux'];
+let ST={workflow:'collab',cycles:{},annot:{},synthese:{},fjur:{},fl:{},dp_docs:{}};
+CYCLE_IDS.forEach(k=>{ST.cycles[k]=new Set();});
+try{
+  const s=localStorage.getItem('lcc4');
+  if(s){const p=JSON.parse(s);
+    if(p.cycles) Object.keys(p.cycles).forEach(k=>{if(ST.cycles[k]) ST.cycles[k]=new Set(p.cycles[k]);});
+    ['annot','synthese','fjur','fl'].forEach(k=>{if(p[k]) ST[k]=p[k];});
+    if(p.workflow) ST.workflow=p.workflow;
+    if(p.rfState) rfState=Object.assign(rfState,p.rfState);
+    if(p.rapState) rapState=Object.assign(rapState,p.rapState);
+    if(p.ltrState) ltrState=p.ltrState;
+  }
+}catch(e){}
+
+function save(){
+  const c={};CYCLE_IDS.forEach(k=>{c[k]=[...ST.cycles[k]];});
+  try{localStorage.setItem('lcc4',JSON.stringify({...ST,cycles:c,rfState,rapState,ltrState}));}catch(e){}
+}
+function resetAll(){CYCLE_IDS.forEach(k=>{ST.cycles[k]=new Set();});ST.annot={};ST.synthese={};ST.fjur={};ST.fl={};ST.workflow='collab';rfState={loa:4200,cadeaux:350,amendes:0,ik_nj:0,autres:0,deductions:0};rapState={cheques:{},virements:{}};ltrState={};save();nav('dp',document.querySelector('.nav-btn'));updateBadges();updateWF();}
+
+// ═══ HELPERS ══════════════════════════════════════════════════════════
+const fmtD=n=>n?`<span class="nd">${n.toLocaleString('fr-FR')}</span>`:'<span class="nz">—</span>';
+const fmtC=n=>n?`<span class="nc">${n.toLocaleString('fr-FR')}</span>`:'<span class="nz">—</span>';
+const fmtS=n=>{if(!n||n===0)return '<span class="nz">—</span>';if(n>0)return `<span class="nsd">${n.toLocaleString('fr-FR')}</span>`;return `<span class="nsc">(${Math.abs(n).toLocaleString('fr-FR')})</span>`;};
+const fmtV=(n,n1)=>{if(!n1)return '—';const p=((n-n1)/Math.abs(n1)*100).toFixed(1);const up=parseFloat(p)>0;if(Math.abs(parseFloat(p))>20)return `<span style="color:${up?'var(--orange)':'var(--acc2)'};">${up?'▲':'▼'}${Math.abs(p)}%</span>`;return `<span class="ns">${up?'+':''}${p}%</span>`;};
+const anBadge=a=>{if(!a)return '';return {error:'<span class="badge ber">🔴 Anomalie</span>',warn:'<span class="badge bw">🟡 Attention</span>',info:'<span class="badge bi">🔵 Info</span>'}[a]||'';};
+const SVG_CHK=`<svg width="9" height="7" viewBox="0 0 9 7"><path d="M1 3.5l2.5 2.5L8 1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// ═══ NAVIGATION ═══════════════════════════════════════════════════════
+const TITLES={dp:'Dossier Permanent',releve:'Relevé Bancaire BNP — Pointage 512100',prod:'Tableau de Production',balance:'Balance Générale',gl:'Grand Livre',lettrage:'Lettrage des Comptes',rap:'Rapprochement Bancaire',analytique:'Revue Analytique N/N-1',rfiscal:'Résultat Fiscal',tva:'Cadrage TVA',synthese:'Note de Synthèse',fjur:'Fiche Juridique',fliaison:'Fiche de Liaison',supervision:'Supervision & Workflow'};
+CYCLE_IDS.forEach(k=>{TITLES['cyc_'+k]='Cycle '+k.charAt(0).toUpperCase()+k.slice(1);});
+
+function nav(p,btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('tb-title').textContent=TITLES[p]||p;
+  const el=document.getElementById('page');
+  if(p==='dp') el.innerHTML=rDP();
+  else if(p==='prod') el.innerHTML=rProd();
+  else if(p==='balance') el.innerHTML=rBalance();
+  else if(p==='gl') el.innerHTML=rGL();
+  else if(p==='lettrage') el.innerHTML=rLettrage();
+  else if(p==='rap') el.innerHTML=rRap();
+  else if(p==='releve') el.innerHTML=rReleve();
+  else if(p==='analytique') el.innerHTML=rAnalytique();
+  else if(p==='rfiscal') el.innerHTML=rRF();
+  else if(p==='tva') el.innerHTML=rTVA();
+  else if(p==='synthese') el.innerHTML=rSynthese();
+  else if(p==='fjur') el.innerHTML=rFJur();
+  else if(p==='fliaison') el.innerHTML=rFL();
+  else if(p==='supervision') el.innerHTML=rSupervision();
+  else if(p.startsWith('cyc_')) el.innerHTML=rCycle(p.replace('cyc_',''));
+  updateBadges();updateWF();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ═══ DOSSIER PERMANENT ════════════════════════════════════════════════
+function rDP(){
+  const docs=[
+    {ico:'📜',n:'Statuts BATIPRO SAS',m:'Mise à jour 15/03/2022',d:'15/03/22',cat:'Juridique',ok:true},
+    {ico:'🏢',n:'Kbis — Extrait RCS Carcassonne',m:'SIREN 412 857 091 · Capital 50 000 €',d:'02/01/24',cat:'Juridique',ok:true},
+    {ico:'👤',n:'CNI M. FONTAINE Laurent',m:'Né 12/04/1978 — Expire 12/04/2034',d:'12/04/24',cat:'Identité',ok:true},
+    {ico:'📋',n:'RBE — Registre Bénéficiaires Effectifs',m:'Déposé au Greffe — M. FONTAINE 100%',d:'20/01/24',cat:'LAB',ok:true},
+    {ico:'🛡️',n:'RC Décennale — MAIF Pro',m:'⚠️ CONTRAT EXPIRÉ LE 31/12/2023',d:'31/12/23',cat:'Assurances',ok:false},
+    {ico:'🚗',n:'Assurance flotte véhicules — GENERALI',m:'3 véhicules couverts — valide 2024',d:'01/01/24',cat:'Assurances',ok:true},
+    {ico:'📄',n:'Contrat LOA Camion IVECO — BNP Leasing',m:'36 mois · 1 500 €/mois · Fin mars 2026',d:'01/04/23',cat:'Contrats',ok:true},
+    {ico:'🤝',n:'Convention C/C associé M. FONTAINE',m:'Taux fiscal en vigueur — durée indéterminée',d:'01/01/20',cat:'Juridique',ok:true},
+    {ico:'🏦',n:'Tableau amort. Emprunt BNP Paribas',m:'Véhicule — Capital restant 18 240 €',d:'15/11/24',cat:'Emprunts',ok:true},
+    {ico:'🏦',n:'Tableau amort. Emprunt Crédit Agricole',m:'Matériel industriel — Capital restant 32 150 €',d:'30/11/24',cat:'Emprunts',ok:true},
+    {ico:'📊',n:'Liasse fiscale 2023 (2065 + annexes)',m:'Résultat net 54 622 € — déposée 17/05/2024',d:'17/05/24',cat:'Fiscal',ok:true},
+    {ico:'👷',n:'DPAE + Contrats de travail (10 sal.)',m:'CDI × 9, Apprenti × 1 — tous présents',d:'01/09/24',cat:'Social',ok:true},
+  ];
+  const cats=[...new Set(docs.map(d=>d.cat))];
+  let h=`<div class="krow c4"><div class="kpi"><div class="kl">Documents présents</div><div class="kv">${docs.filter(d=>d.ok).length}/${docs.length}</div></div><div class="kpi"><div class="kl">Alertes DP</div><div class="kv kd">${docs.filter(d=>!d.ok).length}</div></div><div class="kpi"><div class="kl">SIREN</div><div class="kv" style="font-size:14px;">412 857 091</div><div class="ks">RCS Carcassonne</div></div><div class="kpi"><div class="kl">Capital social</div><div class="kv">50 000 €</div><div class="ks ku">Conforme Kbis 2024</div></div></div>`;
+  h+=`<div class="alert ae"><span class="a-ico">🚨</span><div><strong>RC Décennale expirée au 31/12/2023</strong> — Assurance obligatoire pour tout professionnel du BTP (art. L241-1 Code des assurances). Risque majeur : chantiers 2024 non couverts. À remonter en note de synthèse et signaler à l&#39;associ&eacute; avant le RDV bilan.</div></div>`;
+  cats.forEach(cat=>{
+    h+=`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);margin:13px 0 7px;">${cat}</div>`;
+    docs.filter(d=>d.cat===cat).forEach(doc=>{
+      h+=`<div class="dp-item" style="${!doc.ok?'border-color:rgba(250,82,82,.3);background:rgba(250,82,82,.04);':''}"><div class="dp-ico">${doc.ico}</div><div class="dp-lib"><div class="dp-name">${doc.n}</div><div class="dp-meta">${doc.m}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span style="font-family:var(--mono);font-size:10px;color:var(--txt2);">${doc.d}</span>${doc.ok?'<span class="badge bok">✓ OK</span>':'<span class="badge ber">⚠ Action requise</span>'}</div></div>`;
+    });
+  });
+  return h;
+}
+
+// ═══ TABLEAU DE PRODUCTION ════════════════════════════════════════════
+function rProd(){
+  const dossiers=[
+    {n:'BATIPRO SAS',c:'31/12/24',s:'revision',p:45,col:'DUPONT M.',mgr:'MARTIN S.',dl:'15/04/25'},
+    {n:'GARCIA PLOMBERIE SARL',c:'31/12/24',s:'attente',p:20,col:'DUPONT M.',mgr:'MARTIN S.',dl:'30/04/25'},
+    {n:'SCI LES OLIVIERS',c:'31/12/24',s:'supervise',p:90,col:'BENALI K.',mgr:'MARTIN S.',dl:'31/03/25'},
+    {n:'MENUISERIE CAZALS EI',c:'30/06/24',s:'envoye',p:100,col:'DUPONT M.',mgr:'MARTIN S.',dl:'25/09/24'},
+    {n:'ELEC MIDI SARL',c:'31/12/24',s:'revision',p:60,col:'BENALI K.',mgr:'MARTIN S.',dl:'30/04/25'},
+    {n:'AGRI FONTANIL EARL',c:'31/12/24',s:'new',p:0,col:'TORRES P.',mgr:'MARTIN S.',dl:'30/06/25'},
+  ];
+  const sc={revision:'bw',attente:'bp',supervise:'bi',envoye:'bok',new:'ber'};
+  const sl={revision:'En révision',attente:'⏳ Attente pièces',supervise:'👁 Supervision',envoye:'✅ Envoyé',new:'À débuter'};
+  let h=`<div class="krow c4"><div class="kpi"><div class="kl">En cours</div><div class="kv">${dossiers.filter(d=>d.s!=='envoye').length}</div></div><div class="kpi"><div class="kl">Envoyés</div><div class="kv ku">${dossiers.filter(d=>d.s==='envoye').length}</div></div><div class="kpi"><div class="kl">Attente pièces</div><div class="kv kw">${dossiers.filter(d=>d.s==='attente').length}</div></div><div class="kpi"><div class="kl">Non démarrés</div><div class="kv kd">${dossiers.filter(d=>d.s==='new').length}</div></div></div>`;
+  h+=`<div class="panel"><div class="phd"><h3>Tableau de Suivi de Production — Période 2024</h3></div><table class="tbl"><thead><tr><th>Dossier</th><th>Clôture</th><th>Collaborateur</th><th>Manager</th><th>Délai</th><th>Avancement</th><th>Statut</th></tr></thead><tbody>`;
+  dossiers.forEach(d=>{
+    const late=d.dl<'26/03/25'&&d.s!=='envoye';
+    h+=`<tr><td style="font-weight:600;color:#fff;">${d.n}</td><td class="mono">${d.c}</td><td>${d.col}</td><td>${d.mgr}</td><td class="mono" style="color:${late?'var(--red)':''}">${d.dl}</td><td style="min-width:110px;"><div style="display:flex;align-items:center;gap:5px;"><div style="flex:1;height:3px;background:var(--b1);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${d.p}%;background:${d.p===100?'var(--green)':'linear-gradient(90deg,var(--acc),var(--acc2))'}"></div></div><span style="font-family:var(--mono);font-size:9px;color:var(--txt2);">${d.p}%</span></div></td><td><span class="badge ${sc[d.s]}">${sl[d.s]}</span></td></tr>`;
+  });
+  h+=`</tbody></table></div>`;return h;
+}
+
+// ═══ BALANCE GÉNÉRALE ═════════════════════════════════════════════════
+function rBalance(){
+  const CLS=[{n:'1',l:'Capitaux'},{n:'2',l:'Immobilisations'},{n:'3',l:'Stocks'},{n:'4',l:'Tiers'},{n:'5',l:'Financiers'},{n:'6',l:'Charges'},{n:'7',l:'Produits'}];
+  const errs=BAL.filter(r=>r[6]==='error').length,wrns=BAL.filter(r=>r[6]==='warn').length;
+  const totD=BAL.reduce((s,r)=>s+r[2],0),totC=BAL.reduce((s,r)=>s+r[3],0);
+  let h=`<div class="krow c4"><div class="kpi"><div class="kl">Total débit</div><div class="kv" style="font-size:14px;">${Math.round(totD/1000).toLocaleString('fr-FR')} K€</div></div><div class="kpi"><div class="kl">Total crédit</div><div class="kv" style="font-size:14px;">${Math.round(totC/1000).toLocaleString('fr-FR')} K€</div></div><div class="kpi"><div class="kl">Équilibre</div><div class="kv" style="color:${Math.abs(totD-totC)<1?'var(--green)':'var(--red)'};">${Math.abs(totD-totC)<1?'✓ OK':'✗ Écart'}</div></div><div class="kpi"><div class="kl">Anomalies</div><div class="kv" style="font-size:14px;">${errs?`<span style="color:var(--red)">${errs}🔴</span> `:''}${wrns?`<span style="color:var(--orange)">${wrns}🟡</span>`:''}</div></div></div>`;
+  h+=`<div class="alert ae"><span class="a-ico">🔴</span><div><strong>IS non comptabilisé</strong> (441000 vide) — Résultat estimé 88 650 € → IS 25% ≈ 22 163 € à constater. <strong>CVAE manquante</strong> — CA 1,2 M€ > 500 K€.</div></div>`;
+  h+=`<div class="srch"><span style="color:var(--txt3)">🔍</span><input type="text" placeholder="Rechercher compte ou libellé…" oninput="fBal(this.value)"></div>`;
+  h+=`<div class="panel" style="padding:0;"><table class="tbl"><thead><tr><th style="width:82px">N° Cpt</th><th>Libellé</th><th class="r">Débit N</th><th class="r">Crédit N</th><th class="r">Solde N</th><th class="r">Solde N-1</th><th class="r">Var.</th><th class="r" style="width:55px">GL</th><th>Statut</th></tr></thead><tbody id="bal-body">`;
+  CLS.forEach(cl=>{
+    h+=`<tr class="trg"><td colspan="9">Classe ${cl.n} — ${cl.l}</td></tr>`;
+    BAL.filter(r=>r[0].startsWith(cl.n)).forEach(r=>{
+      const [num,lib,dN,cN,sN,sN1,anom]=r;
+      h+=`<tr data-num="${num}" data-lib="${lib.toLowerCase()}"><td class="mono" style="color:var(--txt2);font-size:10px;">${num}</td><td>${lib}${anBadge(anom)}</td><td class="r">${fmtD(dN)}</td><td class="r">${fmtC(cN)}</td><td class="r">${fmtS(sN)}</td><td class="r">${fmtS(sN1)}</td><td class="r">${fmtV(sN,sN1)}</td><td class="r">${GL[num]?`<button class="btn bg bxs" onclick="openGLM('${num}')">GL</button>`:'—'}</td><td>${anom?anBadge(anom):'<span class="badge bok">OK</span>'}</td></tr>`;
+    });
+  });
+  const tSD=BAL.reduce((s,r)=>s+r[2],0),tSC=BAL.reduce((s,r)=>s+r[3],0);
+  h+=`<tr class="trt"><td colspan="2">TOTAUX</td><td class="r">${fmtD(tSD)}</td><td class="r">${fmtC(tSC)}</td><td class="r">${fmtS(tSD-tSC)}</td><td colspan="4"></td></tr>`;
+  h+=`</tbody></table></div>`;return h;
+}
+function fBal(q){document.querySelectorAll('#bal-body tr[data-num]').forEach(r=>{r.style.display=(r.dataset.num.includes(q)||r.dataset.lib.includes(q.toLowerCase())||!q)?'':'none';});}
+
+// ═══ GRAND LIVRE ══════════════════════════════════════════════════════
+function rGL(){
+  let h=`<div class="alert ai"><span class="a-ico">📖</span><div>Cliquez sur un compte pour dérouler les écritures. Cliquez sur [GL] dans la balance pour ouvrir en modal.</div></div>`;
+  Object.entries(GL).forEach(([num,data])=>{
+    const bal=BAL.find(r=>r[0]===num);const sN=bal?bal[4]:0;const anom=bal?bal[6]:null;
+    const totD=data.e.reduce((s,e)=>s+e.db,0),totC=data.e.reduce((s,e)=>s+e.cr,0);
+    h+=`<div class="gl-acc"><div class="gl-hd" id="glhd-${num}" onclick="togGL('${num}')"><span class="gl-num">${num}</span><span class="gl-nom">${data.nom}${anBadge(anom)}</span><span class="gl-sol">${fmtS(sN)}</span><span class="gl-chev" id="glchev-${num}">▼</span></div><div class="gl-body" id="glb-${num}">${glTable(data)}</div></div>`;
+  });
+  return h;
+}
+function glTable(data){
+  let h=`<table class="tbl"><thead><tr><th>Date</th><th>Libellé</th><th style="width:65px">Réf.</th><th class="r">Débit</th><th class="r">Crédit</th><th class="r">Solde cumulé</th></tr></thead><tbody>`;
+  let cu=0;
+  data.e.forEach(e=>{cu+=e.db-e.cr;h+=`<tr><td class="mono" style="font-size:10px;color:var(--txt2)">${e.d}</td><td style="font-size:11px">${e.l}</td><td class="mono" style="font-size:9px;color:var(--blue)">${e.r}</td><td class="r">${fmtD(e.db)}</td><td class="r">${fmtC(e.cr)}</td><td class="r">${fmtS(cu)}</td></tr>`;});
+  const tD=data.e.reduce((s,e)=>s+e.db,0),tC=data.e.reduce((s,e)=>s+e.cr,0);
+  h+=`<tr class="trt"><td colspan="3">TOTAUX</td><td class="r">${fmtD(tD)}</td><td class="r">${fmtC(tC)}</td><td class="r">${fmtS(tD-tC)}</td></tr></tbody></table>`;return h;
+}
+function togGL(num){const b=document.getElementById('glb-'+num);const c=document.getElementById('glchev-'+num);const o=b.classList.toggle('open');if(c)c.classList.toggle('open',o);}
+function openGLM(num){const data=GL[num];if(!data)return;document.getElementById('mgl-num').textContent=num;document.getElementById('mgl-title').textContent=data.nom;document.getElementById('mgl-body').innerHTML=glTable(data);document.getElementById('modal-gl').classList.add('open');}
+
+// ═══ LETTRAGE ═════════════════════════════════════════════════════════
+function rLettrage(){
+  const cpts=Object.keys(LTR);
+  const sel=document._ltrSel||cpts[0];
+  let h=`<div class="alert ai"><span class="a-ico">🔗</span><div>Le lettrage rapproche chaque débit avec son crédit. Les lignes non lettrées représentent les éléments encore ouverts (créances non réglées, dettes non payées).</div></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><select onchange="document._ltrSel=this.value;rLUpdate()" style="background:var(--s2);border:1px solid var(--b1);border-radius:5px;padding:5px 9px;font-size:12px;color:var(--txt);font-family:var(--font);outline:none;">`;
+  cpts.forEach(c=>{h+=`<option value="${c}" ${c===sel?'selected':''}>${c} — ${LTR[c].nom}</option>`;});
+  h+=`</select><button class="btn bg bsm" onclick="autoLtr('${sel}')">✨ Auto</button><button class="btn bg bsm" onclick="clearLtr('${sel}')">🗑 Effacer</button></div><div id="ltr-content">`;
+  h+=renderLtrContent(sel);h+=`</div>`;return h;
+}
+function rLUpdate(){const sel=document._ltrSel||Object.keys(LTR)[0];document.getElementById('ltr-content').innerHTML=renderLtrContent(sel);}
+function renderLtrContent(sel){
+  const cpt=LTR[sel];const st=ltrState[sel]||{};
+  const lignes=cpt.lignes.map(l=>({...l,lettre:st[l.id]!==undefined?st[l.id]:l.lettre}));
+  const nln=lignes.filter(l=>!l.lettre).reduce((s,l)=>s+l.mt,0);
+  let h=`<div class="krow c3" style="margin-bottom:12px;"><div class="kpi"><div class="kl">Lignes totales</div><div class="kv">${lignes.length}</div></div><div class="kpi"><div class="kl">Lettrées</div><div class="kv ku">${lignes.filter(l=>l.lettre).length}</div></div><div class="kpi"><div class="kl">Solde non lettré</div><div class="kv" style="color:${nln!==0?'var(--orange)':'var(--green)'};font-size:16px;">${nln.toLocaleString('fr-FR')} €</div></div></div>`;
+  const lettres=[...new Set(lignes.filter(l=>l.lettre).map(l=>l.lettre))].sort();
+  if(lettres.length){
+    h+=`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);margin-bottom:7px;">✅ Éléments lettrés</div>`;
+    lettres.forEach(lt=>{
+      const lgs=lignes.filter(l=>l.lettre===lt);const tot=lgs.reduce((s,l)=>s+l.mt,0);
+      h+=`<div style="background:rgba(64,192,87,.04);border:1px solid rgba(64,192,87,.15);border-radius:var(--r);margin-bottom:7px;overflow:hidden;"><div style="display:flex;align-items:center;gap:7px;padding:5px 11px;background:rgba(64,192,87,.08);"><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green)">Lettre ${lt}</span><span style="font-size:10px;color:var(--txt2)">${lgs.length} lignes</span><span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:${Math.abs(tot)<1?'var(--green)':'var(--red)'}">Solde : ${tot.toLocaleString('fr-FR')} €</span></div>`;
+      lgs.forEach(l=>{h+=ltrLine(sel,l);});h+=`</div>`;
+    });
+  }
+  const nl=lignes.filter(l=>!l.lettre);
+  if(nl.length){h+=`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);margin-bottom:7px;margin-top:14px;">⚠️ Non lettrés — éléments ouverts</div>`;nl.forEach(l=>{h+=ltrLine(sel,l);});}
+  return h;
+}
+function ltrLine(sel,l){return `<div class="ltr-row ${l.lettre?'lettre':''}" onclick="togLtr('${sel}','${l.id}')"><div class="ltr-mark">${l.lettre||''}</div><span style="font-family:var(--mono);font-size:9px;color:var(--blue);min-width:58px">${l.r}</span><span style="font-size:10px;color:var(--txt2);min-width:58px">${l.d}</span><span style="font-size:11px;flex:1">${l.l}</span><span style="font-family:var(--mono);font-size:11px;min-width:80px;text-align:right;color:${l.mt>0?'#74c0fc':'#8ce99a'}">${l.mt>0?'+':''}${l.mt.toLocaleString('fr-FR')}</span></div>`;}
+const LTRS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function togLtr(cpt,lid){if(!ltrState[cpt])ltrState[cpt]={};const orig=LTR[cpt].lignes.find(l=>l.id===lid);const cur=ltrState[cpt][lid]!==undefined?ltrState[cpt][lid]:orig.lettre;if(cur){ltrState[cpt][lid]='';}else{const used=new Set(LTR[cpt].lignes.map(l=>(ltrState[cpt][l.id]!==undefined?ltrState[cpt][l.id]:l.lettre)).filter(Boolean));const next=LTRS.split('').find(l=>!used.has(l))||'Z';ltrState[cpt][lid]=next;}save();rLUpdate();}
+function autoLtr(cpt){if(!ltrState[cpt])ltrState[cpt]={};LTR[cpt].lignes.forEach(l=>{if(l.lettre)ltrState[cpt][l.id]=l.lettre;});save();rLUpdate();}
+function clearLtr(cpt){ltrState[cpt]={};save();rLUpdate();}
+
+// ═══ RAPPROCHEMENT BANCAIRE ═══════════════════════════════════════════
+function rRap(){
+  const solde_bq=126940,solde_cp=124580;
+  const cheques=[{r:"CHQ0698",d:"28/12/24",l:"MATEBAT fact.nov.",mt:4200},{r:"CHQ0701",d:"30/12/24",l:"LOXAM déc.",mt:1680}];
+  const virts=[{r:"VIR401",d:"31/12/24",l:"Virement NEXITY — non encore passé",mt:3520}];
+  const chq_tot=cheques.reduce((s,c)=>s+c.mt,0);
+  const vir_tot=virts.reduce((s,v)=>s+v.mt,0);
+  const sol_rap=solde_bq-chq_tot+vir_tot;
+  const ecart=sol_rap-solde_cp;
+  let h=`<div class="alert ai"><span class="a-ico">🏦</span><div>L'état de rapprochement justifie la différence entre le solde du relevé bancaire et le solde comptable. Pointez les éléments en cliquant dessus.</div></div>`;
+  h+=`<div class="grid2" style="margin-bottom:12px;"><div class="kpi"><div class="kl">Solde relevé BNP (31/12/24)</div><div class="kv">${solde_bq.toLocaleString('fr-FR')} €</div></div><div class="kpi"><div class="kl">Solde comptable 512100</div><div class="kv">${solde_cp.toLocaleString('fr-FR')} €</div></div></div>`;
+  h+=`<div class="panel"><div class="phd"><h3>État de Rapprochement — BNP Paribas · 31/12/2024</h3></div><div>`;
+  h+=`<div style="display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--s2);font-weight:700;"><span style="flex:1">Solde relevé bancaire BNP</span><span style="font-family:var(--mono)">${solde_bq.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`<div style="padding:5px 9px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);background:var(--s2);margin-top:1px">Déduire : Chèques émis non encore encaissés</div>`;
+  cheques.forEach(c=>{const ptr=rapState.cheques[c.r]||false;h+=`<div class="rap-item ${ptr?'ptr':''}" onclick="togRap('cheques','${c.r}')"><div class="rap-chk">${ptr?'✓':''}</div><span class="mono" style="font-size:9px;color:var(--blue);min-width:65px">${c.r}</span><span style="font-size:11px;flex:1">${c.d} — ${c.l}</span><span style="font-family:var(--mono);font-size:11px;color:var(--red)">- ${c.mt.toLocaleString('fr-FR')} €</span></div>`;});
+  h+=`<div style="display:flex;padding:5px 9px;font-size:11px;color:var(--txt2)"><span style="flex:1">Total chèques en circulation</span><span style="font-family:var(--mono);color:var(--red)">- ${chq_tot.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`<div style="padding:5px 9px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);background:var(--s2);margin-top:1px">Ajouter : Virements reçus non encore comptabilisés</div>`;
+  virts.forEach(v=>{const ptr=rapState.virements[v.r]||false;h+=`<div class="rap-item ${ptr?'ptr':''}" onclick="togRap('virements','${v.r}')"><div class="rap-chk">${ptr?'✓':''}</div><span class="mono" style="font-size:9px;color:var(--blue);min-width:65px">${v.r}</span><span style="font-size:11px;flex:1">${v.d} — ${v.l}</span><span style="font-family:var(--mono);font-size:11px;color:var(--green)">+ ${v.mt.toLocaleString('fr-FR')} €</span></div>`;});
+  h+=`<div style="display:flex;padding:5px 9px;font-size:11px;color:var(--txt2)"><span style="flex:1">Total virements en attente</span><span style="font-family:var(--mono);color:var(--green)">+ ${vir_tot.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--s2);font-weight:700;border-top:1px solid var(--b1)"><span style="flex:1">= Solde rapproché</span><span style="font-family:var(--mono)">${sol_rap.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:7px;padding:7px 9px;font-weight:700;"><span style="flex:1">Solde comptable 512100</span><span style="font-family:var(--mono)">${solde_cp.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:6px;background:${Math.abs(ecart)<1?'rgba(64,192,87,.08)':'rgba(250,82,82,.08)'};margin:4px 9px;"><span style="flex:1;font-weight:700;color:#fff">Écart de rapprochement</span><span style="font-family:var(--mono);font-weight:700;font-size:14px;color:${Math.abs(ecart)<1?'var(--green)':'var(--red)'};">${ecart>0?'+':''}${ecart.toLocaleString('fr-FR')} €</span></div>`;
+  h+=`</div></div>`;
+  h+=Math.abs(ecart)<1?`<div class="alert aok"><span class="a-ico">✅</span><div><strong>Rapprochement équilibré.</strong> Le solde comptable est cohérent avec le relevé bancaire.</div></div>`:`<div class="alert ae"><span class="a-ico">🔴</span><div><strong>Écart non justifié : ${ecart.toLocaleString('fr-FR')} €</strong> — Analyser le GL 512100 ligne par ligne.</div></div>`;
+  h+=`<div class="annot"><textarea rows="2" placeholder="📝 Observations rapprochement…" onchange="ST.annot['rap']=this.value;save()">${ST.annot['rap']||''}</textarea></div>`;
+  return h;
+}
+function togRap(type,ref){rapState[type][ref]=!rapState[type][ref];save();const el=document.getElementById('page');el.innerHTML=rRap();}
+
+// ═══ REVUE ANALYTIQUE ═════════════════════════════════════════════════
+function rAnalytique(){
+  const SIG=[
+    {l:"Chiffre d'affaires total",n:1203800,n1:1084600,b:false,note:""},
+    {l:"  dont Travaux neufs (701100)",n:824600,n1:742400,b:false,i:true,note:""},
+    {l:"  dont Rénovation (701200)",n:312400,n1:284200,b:false,i:true,note:""},
+    {l:"Achats matières premières",n:428500,n1:392100,b:false,note:""},
+    {l:"Achats sous-traitants (604)",n:187200,n1:162400,b:false,note:"⚠️ +15,3%"},
+    {l:"Variation de stocks",n:-15240,n1:-8200,b:false,note:""},
+    {l:"Marge brute",n:603340,n1:538300,b:true,note:"50,1% du CA"},
+    {l:"Charges externes",n:191560,n1:174440,b:false,note:""},
+    {l:"  dont Honoraires avocats",n:8400,n1:2400,b:false,i:true,note:"⚠️ +250%"},
+    {l:"Impôts et taxes",n:9140,n1:8700,b:false,note:""},
+    {l:"Charges de personnel",n:604400,n1:551800,b:false,note:""},
+    {l:"Dotations amortissements",n:48190,n1:46090,b:false,note:""},
+    {l:"EBE",n:143580,n1:120640,b:true,note:"11,9% CA"},
+    {l:"Dotations provisions",n:5100,n1:0,b:false,note:"⚠️ Nouvelle"},
+    {l:"Résultat d'exploitation",n:95390,n1:74550,b:true,note:""},
+    {l:"Résultat financier",n:-4340,n1:-5920,b:false,note:""},
+    {l:"Résultat courant",n:91050,n1:68630,b:true,note:""},
+    {l:"Résultat exceptionnel",n:-2400,n1:4200,b:false,note:"⚠️ Charge N sans N-1"},
+    {l:"Résultat avant IS",n:88650,n1:72830,b:true,note:""},
+    {l:"IS estimé 25%",n:22163,n1:18208,b:false,note:"À comptabiliser"},
+    {l:"Résultat net estimé",n:66487,n1:54622,b:true,note:""},
+  ];
+  let h=`<div class="krow c4"><div class="kpi"><div class="kl">CA 2024</div><div class="kv">1 204 K€</div><div class="ks ku">▲ +11% vs N-1</div></div><div class="kpi"><div class="kl">Marge brute</div><div class="kv">603 K€</div><div class="ks">50,1% du CA</div></div><div class="kpi"><div class="kl">EBE</div><div class="kv">144 K€</div><div class="ks ku">▲ 11,9%</div></div><div class="kpi"><div class="kl">Résultat net estimé</div><div class="kv">66 K€</div><div class="ks ku">▲ +21,7%</div></div></div>`;
+  h+=`<div class="alert aw"><span class="a-ico">⚠️</span><div><strong>Alertes analytiques :</strong> Sous-traitants +15,3% · Honoraires avocats +250% · Charges exceptionnelles 2 400 € sans N-1 · Provisions 5 100 € nouvelles.</div></div>`;
+  h+=`<div class="panel"><div class="phd"><h3>SIG — Comparatif N/N-1</h3></div><table class="tbl"><thead><tr><th>Rubrique</th><th class="r">2024</th><th class="r">2023</th><th class="r">Var.</th><th>Obs.</th></tr></thead><tbody>`;
+  SIG.forEach(r=>{
+    const bg=r.b?'background:var(--s2);':'';
+    h+=`<tr style="${bg}"><td style="padding-left:${r.i?'20px':'9px'};font-weight:${r.b?700:400};color:${r.b?'#fff':''}">${r.l}</td><td class="r" style="font-weight:${r.b?700:400}">${r.n<0?fmtS(r.n):fmtD(Math.abs(r.n))}</td><td class="r">${r.n1<0?fmtS(r.n1):fmtD(Math.abs(r.n1))}</td><td class="r">${fmtV(r.n,r.n1)}</td><td style="font-size:10px;color:${r.note.startsWith('⚠️')?'var(--orange)':'var(--txt2)'}">${r.note}</td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  h+=`<div class="panel"><div class="phd"><h3>Ratios clés</h3></div><div class="pbd"><div class="grid3">`;
+  [{l:"Marge brute / CA",v:"50,1%",n1:"49,6%",c:''},{l:"Personnel / CA",v:"50,2%",n1:"50,9%",c:'ku'},{l:"EBE / CA",v:"11,9%",n1:"11,1%",c:'ku'},{l:"Sous-traitance / CA",v:"17,3%",n1:"15,0%",c:'kw'},{l:"Résultat net / CA",v:"5,5%",n1:"5,0%",c:'ku'},{l:"Charges fin. / EBE",v:"3,0%",n1:"5,2%",c:'ku'}].forEach(r=>{
+    h+=`<div class="kpi"><div class="kl">${r.l}</div><div class="kv ${r.c}" style="font-size:17px">${r.v}</div><div class="ks">N-1 : ${r.n1}</div></div>`;
+  });
+  h+=`</div></div></div>`;return h;
+}
+
+// ═══ RÉSULTAT FISCAL ══════════════════════════════════════════════════
+function rRF(){
+  const rc=88650;
+  const ri=rfState.loa+rfState.cadeaux+rfState.amendes+rfState.ik_nj+rfState.autres;
+  const rf=rc+ri-rfState.deductions;const is=Math.round(rf*0.25);
+  const nb=document.getElementById('nb-rf');if(nb){nb.textContent=`IS: ${is.toLocaleString()}€`;nb.className='nb ok';}
+  const fRF=(id,l,h)=>`<div class="rf-line"><span class="rf-lib">${l}${h?`<span style="font-size:9px;color:var(--txt2);display:block">${h}</span>`:''}</span><input class="rf-edit" type="number" value="${rfState[id]}" onchange="rfChange('${id}',this.value)" min="0"></div>`;
+  return `<div class="alert ai"><span class="a-ico">🧮</span><div>Partez du résultat comptable, ajoutez les <strong>réintégrations</strong> (charges non déductibles) et déduisez les <strong>déductions</strong>. Modifiez directement les montants.</div></div>
+  <div class="panel"><div class="phd"><h3>Résultat Fiscal 2024 — BATIPRO SAS</h3></div><div>
+  <div class="rf-sec">POINT DE DÉPART</div>
+  <div class="rf-line rf-tot"><span class="rf-lib">Résultat comptable avant IS</span><span class="rf-mt">${rc.toLocaleString('fr-FR')} €</span></div>
+  <div class="rf-sec">RÉINTÉGRATIONS (charges non déductibles fiscalement)</div>
+  ${fRF('loa','Amort. excédentaires LOA camion VP','Quote-part amort. financier excédant le prix plafond fiscal')}
+  ${fRF('cadeaux','Cadeaux clients > 73 € TTC / bénéficiaire','')}
+  ${fRF('amendes','Amendes et pénalités fiscales','')}
+  ${fRF('ik_nj','IK sans justificatifs valables','Registre kilométrique absent ou insuffisant')}
+  ${fRF('autres','Autres réintégrations','')}
+  <div class="rf-line" style="background:rgba(79,158,255,.06)"><span class="rf-lib" style="font-weight:600">Total réintégrations</span><span class="rf-mt" style="color:var(--red)">+ ${ri.toLocaleString('fr-FR')} €</span></div>
+  <div class="rf-sec">DÉDUCTIONS (produits non imposables / déductions supplémentaires)</div>
+  ${fRF('deductions','Déductions fiscales','Report déficitaire, produits exonérés…')}
+  <div class="rf-line" style="background:rgba(79,158,255,.06)"><span class="rf-lib" style="font-weight:600">Total déductions</span><span class="rf-mt" style="color:var(--green)">- ${rfState.deductions.toLocaleString('fr-FR')} €</span></div>
+  <div class="rf-sec">RÉSULTAT FISCAL</div>
+  <div class="rf-line rf-tot"><span class="rf-lib">= Résultat fiscal imposable</span><span class="rf-mt">${rf.toLocaleString('fr-FR')} €</span></div>
+  <div class="rf-line rf-tot"><span class="rf-lib">IS au taux de 25%</span><span class="rf-mt" style="color:var(--red)">${is.toLocaleString('fr-FR')} €</span></div>
+  <div class="rf-line" style="background:rgba(79,158,255,.1);border-radius:5px;margin:4px 0"><span class="rf-lib" style="font-weight:700;color:#fff">Résultat net après IS</span><span class="rf-mt" style="font-weight:700;color:var(--acc2);font-size:14px">${(rf-is).toLocaleString('fr-FR')} €</span></div>
+  </div></div>
+  <div class="alert aw"><span class="a-ico">⚠️</span><div>OD à passer : <strong>Débit 695000 / Crédit 441000 = ${is.toLocaleString('fr-FR')} €</strong></div></div>
+  <div class="annot"><textarea rows="2" placeholder="📝 Notes résultat fiscal…" onchange="ST.annot['rf']=this.value;save()">${ST.annot['rf']||''}</textarea></div>`;
+}
+function rfChange(k,v){rfState[k]=parseFloat(v)||0;save();document.getElementById('page').innerHTML=rRF();}
+
+// ═══ CADRAGE TVA ══════════════════════════════════════════════════════
+function rTVA(){
+  const ca20=1095200,ca10=68600,ca55=0;const theor=ca20*.20+ca10*.10+ca55*.055;const compta=46820;const ecart=theor-compta;
+  const nb=document.getElementById('nb-tva');if(nb){nb.textContent=Math.abs(ecart)>100?`Écart ${Math.round(ecart/1000)}K€`:'OK';nb.className='nb '+(Math.abs(ecart)>100?'er':'ok');}
+  return `<div class="alert ae"><span class="a-ico">🔴</span><div><strong>Anomalie TVA majeure</strong> — TVA théorique ${theor.toLocaleString('fr-FR')} € vs comptabilisée ${compta.toLocaleString('fr-FR')} €. Écart : <strong>${ecart.toLocaleString('fr-FR')} €</strong>. Seul le mois de décembre semble constaté. Vérifier les CA3 mensuelles.</div></div>
+  <div class="panel"><div class="phd"><h3>Cadrage TVA 2024 — BATIPRO SAS</h3></div><div class="pbd">
+  <div class="tva-box"><div class="tva-title">Bases HT par taux (d'après CA comptabilisé)</div>
+    ${[[ca20,20,'Travaux BTP neufs'],[ca10,10,'Travaux rénovation logement (TVA réduite)'],[ca55,5.5,'TVA 5,5%']].map(([b,t,l])=>`<div class="tva-row"><span class="tva-lib">${l} — ${t}%</span><span class="tva-mt">${b.toLocaleString('fr-FR')} €</span><span style="color:var(--txt2);min-width:30px">×${t}%</span><span class="tva-mt" style="color:var(--acc2)">${Math.round(b*t/100).toLocaleString('fr-FR')} €</span></div>`).join('')}
+    <div class="tva-row" style="border-top:1px solid var(--b1);margin-top:4px;padding-top:5px"><span class="tva-lib" style="font-weight:700;color:#fff">Total TVA collectée théorique</span><span class="tva-mt" style="font-weight:700;color:var(--yellow)">${theor.toLocaleString('fr-FR')} €</span></div>
+  </div>
+  <div class="tva-box"><div class="tva-title">Réconciliation avec la comptabilité</div>
+    <div class="tva-row"><span class="tva-lib">TVA collectée théorique</span><span class="tva-mt" style="color:var(--yellow)">${theor.toLocaleString('fr-FR')} €</span></div>
+    <div class="tva-row"><span class="tva-lib">TVA collectée comptabilisée (445100)</span><span class="tva-mt" style="color:var(--red)">${compta.toLocaleString('fr-FR')} €</span></div>
+    <div class="tva-row" style="border-top:1px solid var(--b1);margin-top:4px;padding-top:5px"><span class="tva-lib" style="font-weight:700;color:#fff">Écart à justifier</span><span class="tva-mt" style="font-weight:700;color:${Math.abs(ecart)>100?'var(--red)':'var(--green)'}">${ecart>0?'+':''}${ecart.toLocaleString('fr-FR')} €</span></div>
+  </div>
+  <div class="tva-box"><div class="tva-title">TVA déductible</div>
+    <div class="tva-row"><span class="tva-lib">TVA déductible charges (445620)</span><span class="tva-mt">22 410 €</span></div>
+    <div class="tva-row"><span class="tva-lib">TVA déductible immos (445640)</span><span class="tva-mt">3 600 €</span></div>
+    <div class="tva-row"><span class="tva-lib">TVA à décaisser (445710)</span><span class="tva-mt" style="color:var(--red)">4 210 €</span></div>
+  </div>
+  </div></div>
+  <div class="alert aw"><span class="a-ico">💡</span><div>Comparer les CA3 mensuelles avec le CA comptabilisé mois par mois. L'écart de ${ecart.toLocaleString('fr-FR')} € = 11 mois de TVA non constatés en compte 445100.</div></div>
+  <div class="annot"><textarea rows="2" placeholder="📝 Observations cadrage TVA…" onchange="ST.annot['tva']=this.value;save()">${ST.annot['tva']||''}</textarea></div>`;
+}
+
+// ═══ NOTE DE SYNTHÈSE ═════════════════════════════════════════════════
+function rSynthese(){
+  const sections=[
+    {k:'juridique',ico:'⚖️',t:'Situation juridique',p:'Forme sociale, dirigeant, modifications, RBE, actionnariat…'},
+    {k:'activite',ico:'🏗️',t:'Activité et marchés',p:'Évolution activité, chantiers en cours, nouveaux clients, pertes…'},
+    {k:'financier',ico:'📊',t:'Analyse financière (EBE, CAF, FR, BFR)',p:'EBE : 143 580 € (+19%). CAF estimée. Fonds de roulement. BFR. Trésorerie nette…'},
+    {k:'fiscal',ico:'🧮',t:'Situation fiscale',p:'Résultat fiscal, IS dû, CVAE, TVA, contrôle fiscal, contentieux…'},
+    {k:'social',ico:'👥',t:'Situation sociale',p:'Effectifs, seuils, litiges sociaux, TNS, avantages en nature…'},
+    {k:'risques',ico:'🚨',t:'Risques et points de vigilance',p:'RC Décennale expirée ⚠️, 471 non apuré, créances douteuses, litige avocats…'},
+    {k:'rdv',ico:'📅',t:'Compte rendu RDV bilan',p:'À compléter après le rendez-vous avec le client…'},
+  ];
+  const filled=sections.filter(s=>ST.synthese[s.k]&&ST.synthese[s.k].trim()).length;
+  let h=`<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(filled/sections.length*100)}%"></div></div><span class="prog-pct">${Math.round(filled/sections.length*100)}%</span><span class="prog-lbl">${filled}/${sections.length} sections</span></div>`;
+  h+=`<div class="alert ai"><span class="a-ico">📝</span><div>La note de synthèse est lue par le manager, l&#39;associ&eacute; et sert de base au RDV bilan client. Soyez précis et factuel.</div></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><div style="font-size:13px;font-weight:700;color:#fff">BATIPRO SAS — Note de synthèse 31/12/2024</div><span class="badge bw">En rédaction</span><button class="btn bg bsm" style="margin-left:auto" onclick="printNS()">🖨 Imprimer</button></div>`;
+  sections.forEach(s=>{
+    h+=`<div class="ns-sec"><div class="ns-hd"><span>${s.ico} ${s.t}</span>${ST.synthese[s.k]?'<span class="badge bok">Renseigné</span>':'<span class="badge bw">À remplir</span>'}</div><div class="ns-body"><textarea rows="4" placeholder="${s.p}" onchange="ST.synthese['${s.k}']=this.value;save()">${ST.synthese[s.k]||''}</textarea></div></div>`;
+  });
+  return h;
+}
+function printNS(){
+  const S=ST.synthese;const w=window.open('','_blank');
+  w.document.write(`<html><head><title>Note de synthèse BATIPRO SAS</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;font-size:13px;line-height:1.6;color:#111}h1{font-size:18px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:14px;margin-top:20px;color:#333;border-bottom:1px solid #eee;padding-bottom:4px}p{margin:6px 0;white-space:pre-wrap;color:#444}.meta{color:#777;font-size:11px}</style></head><body><h1>Note de synthèse — BATIPRO SAS</h1><p class="meta">Exercice clos le 31/12/2024 · Collaborateur : M. DUPONT · Date : ${new Date().toLocaleDateString('fr-FR')}</p>${['juridique','activite','financier','fiscal','social','risques','rdv'].map(k=>`<h2>${k.charAt(0).toUpperCase()+k.slice(1).replace('_',' ')}</h2><p>${S[k]||'(Non renseigné)'}</p>`).join('')}</body></html>`);
+  w.print();
+}
+
+// ═══ FICHE JURIDIQUE ══════════════════════════════════════════════════
+function _fjurFld(k,lbl,v,ph,ro){
+  var val=ST.fjur[k]!==undefined?ST.fjur[k]:(v||'');
+  var inner='';
+  if(ro){
+    inner='<span style="font-family:var(--mono);font-size:11px;color:var(--txt2)">'+val+'</span>';
+  } else {
+    var el=document.createElement('input');
+    el.setAttribute('data-fkey',k);
+    el.setAttribute('style','background:var(--s2);border:1px solid var(--b1);border-radius:5px;padding:5px 9px;font-size:12px;color:var(--txt);font-family:var(--font);outline:none;width:100%');
+    el.setAttribute('type','text');
+    el.setAttribute('placeholder',ph||'');
+    el.setAttribute('value',val);
+    el.setAttribute('onfocus','this.style.borderColor="var(--acc)"');
+    el.setAttribute('onblur','this.style.borderColor=""');
+    el.setAttribute('onchange','fjurSave(this)');
+    inner=el.outerHTML;
+  }
+  return '<div class="fl-row"><div class="fl-label">'+lbl+'</div><div class="fl-val">'+inner+'</div></div>';
+}
+
+
+// ═══ FICHE DE LIAISON ═════════════════════════════════════════════════
+const FL_ITEMS=[
+  {id:'lab',l:'LAB — Feuille de travail complétée et jointe'},
+  {id:'maintien',l:'Maintien de mission vérifié'},
+  {id:'fec',l:'FEC conforme + balances auxiliaires OK'},
+  {id:'bal_cad',l:'Balance auxiliaires = balance générale'},
+  {id:'recl',l:'Reclassements effectués et vérifiés'},
+  {id:'rap_bq',l:'État(s) de rapprochement bancaire validés'},
+  {id:'lettrage',l:'Lettrage 411 et 401 effectué'},
+  {id:'tva_cad',l:'Cadrage TVA complété et joint'},
+  {id:'res_fisc',l:'Résultat fiscal déterminé et joint'},
+  {id:'prov',l:'Provisions et dépréciations justifiées'},
+  {id:'liasse',l:'Liasse fiscale générée et vérifiée'},
+  {id:'ns',l:'Note de synthèse complétée'},
+  {id:'fiche_jur',l:'Fiche juridique complétée'},
+  {id:'annexe',l:'Annexes vérifiées (seuils)'},
+  {id:'transm',l:'Dossier transmis à l\'EC signataire'},
+];
+function rFL(){
+  const F=ST.fl;
+  const done=FL_ITEMS.filter(i=>F[i.id]==='ok').length;
+  const ko=FL_ITEMS.filter(i=>F[i.id]==='ko').length;
+  let h=`<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(done/FL_ITEMS.length*100)}%"></div></div><span class="prog-pct">${Math.round(done/FL_ITEMS.length*100)}%</span><span class="prog-lbl">${done}/${FL_ITEMS.length} OK</span></div>`;
+  if(ko>0)h+=`<div class="alert ae"><span class="a-ico">🔴</span><div><strong>${ko} point(s) à corriger</strong> signalé(s) par le manager. Traiter avant de renvoyer.</div></div>`;
+  h+=`<div class="panel"><div class="phd"><h3>Fiche de Liaison — Collaborateur → Manager</h3><span style="font-size:10px;color:var(--txt2)">BATIPRO SAS · 31/12/2024</span></div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 110px 150px">`;
+  h+=`<div style="padding:6px 12px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);background:var(--s2);border-bottom:1px solid var(--b1)">Point de contrôle</div>`;
+  h+=`<div style="padding:6px 12px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);background:var(--s2);border-bottom:1px solid var(--b1);text-align:center">Collaborateur</div>`;
+  h+=`<div style="padding:6px 12px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt2);background:var(--s2);border-bottom:1px solid var(--b1);text-align:center">Manager</div>`;
+  FL_ITEMS.forEach(item=>{
+    const cv=F['c_'+item.id]||'',mv=F[item.id]||'';
+    h+=`<div style="padding:7px 12px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.025)">${item.l}</div>`;
+    h+=`<div style="padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.025);display:flex;justify-content:center;align-items:center"><div class="fl-s"><button class="fl-btn ${cv==='ok'?'fok':''}" onclick="setFL('c_${item.id}','ok')">OK</button><button class="fl-btn ${cv==='ko'?'fko':''}" onclick="setFL('c_${item.id}','ko')">KO</button></div></div>`;
+    h+=`<div style="padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.025);display:flex;justify-content:center;align-items:center"><div class="fl-s"><button class="fl-btn ${mv==='ok'?'fok':''}" onclick="setFL('${item.id}','ok')">✓</button><button class="fl-btn ${mv==='ko'?'fko':''}" onclick="setFL('${item.id}','ko')">✗</button><button class="fl-btn ${mv==='nr'?'fnr':''}" onclick="setFL('${item.id}','nr')">NR</button></div></div>`;
+  });
+  h+=`</div></div>`;
+  h+=`<div class="annot" style="margin-top:10px"><div style="font-size:9px;font-weight:700;color:var(--txt2);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Observations manager</div><textarea rows="3" placeholder="Points à corriger, questions, instructions RDV bilan…" onchange="ST.fl['obs']=this.value;save()">${F['obs']||''}</textarea></div>`;
+  return h;
+}
+function setFL(k,v){ST.fl[k]=v;save();const d=FL_ITEMS.filter(i=>ST.fl[i.id]==='ok').length;const nb=document.getElementById('nb-fl');if(nb){nb.textContent=d===FL_ITEMS.length?'Complet':'Collab';nb.className='nb '+(d===FL_ITEMS.length?'ok':'w');}document.getElementById('page').innerHTML=rFL();}
+
+// ═══ SUPERVISION ══════════════════════════════════════════════════════
+function rSupervision(){
+  const stages=[
+    {id:'collab',ico:'👨‍💻',t:'Collaborateur',d:'Révision du dossier, cycles, balance, cadrage TVA, résultat fiscal, note de synthèse, fiche de liaison.'},
+    {id:'manager',ico:'👔',t:'Supervision Manager',d:'Vérification fiche de liaison, contrôle qualité dossier, retour collaborateur si nécessaire. Annotation sur la note de synthèse.'},
+    {id:'associe',ico:'🎯',t:'Associé — Rendez-vous bilan',d:'Présentation au client, signature de l\'attestation, compte rendu bilan sur note de synthèse.'},
+    {id:'envoye',ico:'✅',t:'Envoi client',d:'Liasse fiscale, plaquette, déclarations, archivage dans Y:\\CLIENT (bilan, SIG, annexes, liasse, emprunts, immos).'},
+  ];
+  const idx=stages.findIndex(s=>s.id===ST.workflow);
+  let h=`<div class="alert ai"><span class="a-ico">📋</span><div>Le workflow garantit la qualité du dossier. Chaque étape doit être validée avant de passer à la suivante.</div></div>`;
+  h+=`<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">`;
+  stages.forEach((s,i)=>{
+    const cur=i===idx,done=i<idx;
+    h+=`<div style="display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:var(--r);border:1px solid ${cur?'rgba(79,158,255,.4)':done?'rgba(64,192,87,.25)':'var(--b1)'};background:${cur?'rgba(79,158,255,.08)':done?'rgba(64,192,87,.04)':'var(--s1)'}">`;
+    h+=`<div style="width:34px;height:34px;border-radius:50%;background:${done?'var(--green)':cur?'var(--acc)':'var(--s2)'};display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">${done?'✓':s.ico}</div>`;
+    h+=`<div style="flex:1"><div style="font-weight:700;font-size:13px;color:${cur?'#fff':done?'var(--green)':'var(--txt2)'}">${s.t}</div><div style="font-size:11px;color:var(--txt2);margin-top:2px;line-height:1.5">${s.d}</div></div>`;
+    h+=`<div style="display:flex;gap:5px;align-items:center">`;
+    if(cur) h+=`<span class="badge bi">● En cours</span>`;
+    else if(done) h+=`<span class="badge bok">✓ Terminé</span>`;
+    else h+=`<span class="badge ber">En attente</span>`;
+    if(cur&&i<stages.length-1) h+=`<button class="btn bgr bsm" onclick="advWF()">Valider →</button>`;
+    h+=`</div></div>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="panel"><div class="phd"><h3>Contenu de la plaquette client (à préparer)</h3></div><div class="pbd"><div class="grid2">`;
+  const items1=['Bilan et CR non détaillés','SIG non détaillés','Annexes (si seuils dépassés)','Bilan et CR détaillés'];
+  const items2=['SIG détaillés','Liasse fiscale (2065 + annexes)','État des emprunts','État des immobilisations','Attestation signée EC signataire'];
+  h+=`<div>${items1.map(i=>`<div style="display:flex;gap:6px;padding:5px 0;font-size:12px;color:var(--txt2);border-bottom:1px solid var(--b1)"><span style="color:var(--acc)">›</span>${i}</div>`).join('')}</div>`;
+  h+=`<div>${items2.map(i=>`<div style="display:flex;gap:6px;padding:5px 0;font-size:12px;color:var(--txt2);border-bottom:1px solid var(--b1)"><span style="color:var(--acc)">›</span>${i}</div>`).join('')}</div>`;
+  h+=`</div></div></div>`;return h;
+}
+function advWF(){const o=['collab','manager','associe','envoye'];const i=o.indexOf(ST.workflow);if(i<o.length-1){ST.workflow=o[i+1];save();updateWF();document.getElementById('page').innerHTML=rSupervision();}}
+function updateWF(){
+  const o=['collab','manager','associe','envoye'];const idx=o.indexOf(ST.workflow);
+  o.forEach((s,i)=>{const el=document.getElementById('wfs-'+s);if(el){el.className='wf-s'+(i<idx?' done':i===idx?' active':'');}});
+  const lb={collab:'● En révision',manager:'👔 Supervision',associe:'🎯 RDV Bilan',envoye:'✅ Envoyé'};
+  const bd=document.getElementById('wf-badge');
+  if(bd){bd.textContent=lb[ST.workflow]||'En cours';bd.className='dc-status'+(ST.workflow==='envoye'?' val':ST.workflow==='manager'?' sup':'');}
+}
+
+// ═══ CYCLES DE RÉVISION ═══════════════════════════════════════════════
+const CYCLES={
+  regularite:{t:'Régularité',ic:'📋',tasks:[
+    {id:'lab',l:'LAB — feuille de travail complétée',d:'Vérifier identité client, bénéficiaires effectifs, origine des fonds. RBE dans DP.',c:[]},
+    {id:'maintien',l:'Maintien de mission',d:'Honoraires réglés ? Indépendance préservée ? Capacités équipe suffisantes ?',c:[]},
+    {id:'synthese',l:'Note de synthèse — compléter FT',d:'EBE 143 580 €, CAF, fonds de roulement, changements juridiques, RC Décennale expirée.',c:[]},
+    {id:'c471',l:'Apurer le compte 471 (12 850 €)',d:'Max 2 relances. Sans réponse : charges identifiables → 6xxx. Autres → 455 C/C. Transmettre liste au manager.',c:['471000']},
+    {id:'boni',l:'Analyse boni-mali',d:'Vérifier les différences de liquidation. Documenter en note.',c:[]},
+    {id:'fec',l:'FEC conforme + balances auxiliaires cadrent',d:'Contrôler intégrité FEC. 411 = total clients individuels. 401 = total fournisseurs.',c:['411000','401000']},
+  ],alerts:[{t:'error',m:'Compte 471 — 12 850 € non apuré (dont 4 200 € de N-1). Identifier origine des fonds.'},{t:'warn',m:'RC Décennale expirée le 31/12/2023 — assurance obligatoire BTP — signaler impérativement.'}],
+  verify:['471 apuré : max 2 relances','RC Décennale expirée : action urgente','Honoraires réglés avant de travailler','Boni-mali documenté'],
+  note:['RC décennale expirée ⚠️','471 non apuré : 12 850 €','EBE : 143 580 € (+19%)']},
+
+  tresorerie:{t:'Trésorerie',ic:'🏦',tasks:[
+    {id:'pret_bnp',l:'Emprunt BNP 164100 — tableau amort. + module',d:'Solde 18 240 €. Tableau amort. en DP. Module emprunt. Vérifier intérêts courus.',c:['164100','661100']},
+    {id:'pret_ca',l:'Emprunt CA 164200 — tableau amort. + module',d:'Solde 32 150 €. Idem BNP. Module emprunt logiciel.',c:['164200']},
+    {id:'rap_bnp',l:'Rapprochement bancaire BNP 512100',d:'Solde compta 124 580 €. État de rapprochement joint. Tous chèques en circulation listés.',c:['512100']},
+    {id:'lcl',l:'LCL 512300 — nature + justificatif',d:'Solde identique N et N-1 (25 000 €). Aucun mouvement. Contrat de placement en DP. Intérêts ?',c:['512300']},
+    {id:'caisse',l:'Caisse 530000 — solde + attestation conformité',d:'Solde 3 420 €. Attestation conformité en PJ permanente 530. Vérifier pas de solde créditeur en cours.',c:['530000']},
+    {id:'interets',l:'Intérêts courus à constater au 31/12',d:'Vérifier si intérêts courus restent à constater sur les 2 emprunts.',c:['661100']},
+  ],alerts:[{t:'info',m:'Trésorerie totale : 192 790 €. Solde LCL inchangé vs N-1.'},{t:'warn',m:'LCL 512300 (25 000 €) : aucun mouvement 2024. Placement dormant ou dépôt de garantie ?'}],
+  verify:['58 soldés','511 soldés ou justifiés','Module emprunt rapproché compta','Caisse non créditeure','Provision titres SOPROBAT justifiée'],
+  note:['Trésorerie nette : 192 790 €','LCL 25 000 € : nature à confirmer','Intérêts courus à vérifier']},
+
+  clients:{t:'Clients / Ventes',ic:'📈',tasks:[
+    {id:'ca',l:'CA — Z annuel ou export gestion commerciale',d:'CA total 1 203 800 €. Rattacher Z annuel. Cohérence avec CA3 TVA.',c:['701100','701200']},
+    {id:'marge',l:'Analyse de la marge brute',d:'50,1%. FT vérification de la marge excel. Sous-traitants 604 : +15,3% à expliquer.',c:['601000','604000']},
+    {id:'fae',l:'FAE 418000 — détail par chantier (24 600 €)',d:'Joindre détail. FAE = prestation 100% réalisée non facturée ≠ travaux en cours 355.',c:['418000']},
+    {id:'douteux',l:'Créances douteuses 411200 — provision 491',d:'18 500 € dont CAZALS (8 400 €) > 90 jours. Provision 491 à constater ?',c:['411200']},
+    {id:'acomptes',l:'Acomptes clients 419100 — imputation (8 400 €)',d:'Utiliser 4191. Rapprocher avec chantiers en cours.',c:['419100']},
+  ],alerts:[{t:'warn',m:'Créances douteuses 411200 : 18 500 € (+120% vs N-1). Provision à constater ?'},{t:'error',m:'Virement entrant non identifié 2 450 € (471000 sept.) — rapprocher avec client.'}],
+  verify:['Clients créditeurs justifiés','Créances > 90 jours identifiées','4191 pour acomptes (pas clients créditeurs)','Cadrage CA / TVA collectée'],
+  note:['Marge 50,1% — stable','Créances douteuses +120% à provisionner','Sous-traitants 604 : +15,3% à justifier']},
+
+  achats:{t:'Achats / Fournisseurs',ic:'🛒',tasks:[
+    {id:'fnp',l:'FNP 408000 — FT logiciel + factures jointes',d:'18 740 €. FT du logiciel. Joindre factures au 408-FNP. Rapprocher avec compta.',c:['408000']},
+    {id:'aar',l:'AAR 4098 — FT logiciel + factures jointes',d:'Utiliser FT. Joindre factures au 4098-AAR.',c:[]},
+    {id:'fourn_deb',l:'Fournisseurs débiteurs — acompte 409100',d:'3 200 €. Utiliser 4091 pour acomptes. Justifier nature et échéance.',c:['409100']},
+    {id:'reciprocite',l:'Réciprocité compte Axylis + extrait de compte',d:'Montant honoraires compta (622600) = montant facturé. Joindre extrait de compte.',c:['622600']},
+  ],alerts:[{t:'info',m:'FNP 408000 : 18 740 €. Acompte 409100 : 3 200 € à justifier.'}],
+  verify:['Fournisseurs débiteurs justifiés','4091 pour acomptes','Dettes anciennes datées en commentaires','Réciprocité Axylis'],
+  note:['FNP 18 740 €','Acompte fournisseur 3 200 € à justifier','Sous-traitance en 604/605 (pas 611)']},
+
+  charges:{t:'Charges externes',ic:'⚡',tasks:[
+    {id:'var_n1',l:'Variation N/N-1 — commenter les écarts',d:'Avocats +250%, entretien +19%, personnel +9,5%. Documenter dans la revue analytique.',c:[]},
+    {id:'assurances',l:'Assurances 616000 — quittances à la 1ère écriture',d:'12 480 €. RC Décennale obligatoire BTP (expirée !). RC Pro, Multirisque.',c:['616000']},
+    {id:'loa',l:'LOA camion 651000 — FT + contrat + CG',d:'18 000 €/an. FT logiciel + contrat + carte grise. Réintégration amort. excédentaires.',c:['651000']},
+    {id:'ik',l:'IK 625600 — calcul barème + registre kil.',d:'4 800 €. Barème URSSAF 2024. Registre kilométrique obligatoire. Sinon réintégration fiscale.',c:['625600']},
+    {id:'avocats',l:'Honoraires avocats 622700 — identifier le litige',d:'8 400 €. Prud\'hommes ? Commercial ? Si litige → provision pour risques à évaluer.',c:['622700']},
+    {id:'cca',l:'CCA 486000 — FT + factures au 486',d:'3 840 €. FT logiciel. Joindre factures. Charges dépassant le 31/12 neutralisées.',c:['486000']},
+    {id:'das2',l:'DAS2 — EC 14 400 € + avocats 8 400 €',d:'22 800 € à déclarer. Préparer et envoyer avant échéance légale.',c:['622600','622700']},
+  ],alerts:[{t:'error',m:'Honoraires avocats 622700 : 8 400 € vs 2 400 € N-1 (+250%). Litige à identifier.'},{t:'warn',m:'IK 625600 : 4 800 €. Registre kilométrique obligatoire. Sinon réintégration fiscale.'}],
+  verify:['RC Décennale expirée — action urgente','TVA véhicules : récupération à vérifier','LOA réintégration fiscale','Honoraires avocats : provision ?','Cadeaux : règle fiscale < 73 €'],
+  note:['Litige potentiel — avocats × 3','IK : registre obligatoire','RC Décennale expirée','LOA : retraitement fiscal']},
+
+  immo:{t:'Immobilisation',ic:'🏭',tasks:[
+    {id:'inventaire',l:'Inventaire annoté par le client',d:'Mail mi-décembre (Mail INVENTAIRE IMMO.docx). Inventaire signé dans programme de travail.',c:['215100','215400']},
+    {id:'acquis',l:'Acquisitions 2024 — matériel ind. +45 200 €',d:'FT détail acquisitions. Factures dans module immo. TVA déductible 445640 : 3 600 €.',c:['215100','445640']},
+    {id:'immo_cours',l:'Immobilisations en cours 231000 — 24 800 €',d:'Détail compte 23 et antériorité. Nature des travaux. Mise en service prévue quand ?',c:['231000']},
+    {id:'titres',l:'Titres SOPROBAT — dépréciation 296000',d:'3 000 €. FT Titres participation.xlsx. Justifier méthode (quote-part SN). Accrocher dans dossier.',c:['261000','296000']},
+    {id:'coherence',l:'Cohérence immos — FT cohérence comptable',d:'FT dans logiciel. Vérifier absence d\'écart. DAP calculées = 681 comptabilisées.',c:['281510','681150']},
+    {id:'pmv',l:'Plus ou moins values — cessions éventuelles',d:'Vérifier sorties 2024. Régime fiscal +/- values (CT/LT). Exonération ?',c:['215100']},
+  ],alerts:[{t:'warn',m:'Immobilisations en cours 231000 : 24 800 € (nouveau 2024). Nature et avancement ?'},{t:'warn',m:'Dépréciation titres SOPROBAT 296000 : 3 000 €. Méthode à documenter.'}],
+  verify:['Mail inventaire envoyé mi-décembre','FT DECOMPOSITION Immo.xls si immeuble mis en service','Cohérence DAP calculées vs comptabilisées'],
+  note:['Acquisition matériel +45 200 €','Immos en cours 24 800 €','Dépréciation SOPROBAT 3 000 €']},
+
+  personnel:{t:'Personnel',ic:'👥',tasks:[
+    {id:'salaires',l:'Salaires 641100 — rapprochement récap Silaé',d:'384 000 € = 32 000 €/mois. Valider avec récapitulatif Silaé. Annoter feuille EXCEL. Accrocher au 641.',c:['641100','641200']},
+    {id:'charges',l:'Charges sociales 645100 — rapprochement Silaé',d:'168 000 €. Détail cotisations Silaé en annotant la feuille EXCEL. Accrocher au 645100.',c:['645100','431000']},
+    {id:'cp',l:'Provision congés payés (428200)',d:'Attacher solde repos Silaé au compte 428200. Remonter en note si compteur important.',c:['421000']},
+    {id:'acompte',l:'Acompte salarié 425000 — 2 400 €',d:'Identifier le salarié. Régularisation sur prochaine paie programmée ? Remonter au service social.',c:['425000']},
+    {id:'tns',l:'TNS M. FONTAINE — EIC + cotisations 645500',d:'28 400 €. EIC obligatoire. CSG non déductible en rémunération. Contrats facultatifs en DP.',c:['645500','455100']},
+    {id:'effectifs',l:'Effectifs — analyse seuils (11 et 50 salariés)',d:'SILAE → outils → analyse effectif → effectif moyen. Seuils dépassés → note de synthèse.',c:['641100']},
+    {id:'frais_gen',l:'Frais généraux 2067 — rémunérations les plus élevées',d:'Éditer de SILAE → autres imprimés → relevé de frais généraux. Compléter 2067 de la liasse.',c:['625100','625600']},
+  ],alerts:[{t:'warn',m:'Acompte salarié 425000 : 2 400 €. Identifier salarié + date de régularisation.'},{t:'warn',m:'Honoraires avocats × 3 — vérifier existence litige prud\'hommal à provisionner.'}],
+  verify:['Variation salaires/charges commentée','Avantage en nature remonté au service social','Conflit salarial potentiel — risque à provisionner','Compteur CP hors dirigeant'],
+  note:['Acompte 425000 : 2 400 €','Litige prud\'hommal potentiel','Effectif moyen à documenter','EIC TNS obligatoire']},
+
+  etat:{t:'État / Fiscal',ic:'🏛',tasks:[
+    {id:'res_fisc',l:'Résultat fiscal — FT Calcul RF.xls',d:'Résultat comptable 88 650 €. FT RF au compte 444. Réintégrations : LOA, cadeaux, IK non justifiés.',c:['441000']},
+    {id:'is',l:'IS à constater — ≈ 22 163 €',d:'OD : Débit 695000 / Crédit 441000 = 22 163 €. Vérifier acomptes versés.',c:['441000']},
+    {id:'tva',l:'Cadrage TVA — FT cadrage TVA',d:'CA 1 203 800 €. TVA théorique 225 900 €. TVA comptabilisée 46 820 €. Écart majeur à analyser.',c:['445100','445710']},
+    {id:'loa_reint',l:'Amortissements excédentaires LOA — réintégration',d:'LOA camion VP. FT réintégration loyers VP. Quote-part usage privé si VP.',c:['651000']},
+    {id:'cfe',l:'CFE — avis à attacher (635100)',d:'3 840 €. Attacher l\'avis CFE à l\'écriture. Vérifier concordance.',c:['635100']},
+    {id:'cvae',l:'CVAE — seuil CA > 500 K€ (635200)',d:'CA 1 203 800 €. CVAE obligatoire. FT CVAE et plafonnement.xls à compléter.',c:['635200']},
+    {id:'das2',l:'DAS2 — honoraires EC + avocats = 22 800 €',d:'Préparer et envoyer. EC 14 400 € + Avocats 8 400 €.',c:['622600','622700']},
+  ],alerts:[{t:'error',m:'IS non comptabilisé — résultat estimé 88 650 €, IS ≈ 22 163 € à constater.'},{t:'error',m:'CVAE non déclarée — CA 1,2 M€ > 500 K€, obligation fiscale.'},{t:'error',m:'Anomalie TVA — seul décembre comptabilisé (46 820 €) sur 225 900 € théoriques.'}],
+  verify:['IS à comptabiliser avant envoi','CVAE due et à calculer','Cadrage TVA documenté','DAS2 préparée'],
+  note:['IS à comptabiliser : 22 163 €','CVAE à calculer et déclarer','Cadrage TVA : anomalie majeure','DAS2 : 22 800 €']},
+
+  capitaux:{t:'Capitaux propres',ic:'💰',tasks:[
+    {id:'affectation',l:'Affectation résultat N-1 — PV d\'AG',d:'Résultat N-1 : 54 622 €. PV AG accroché au compte 120. Affectation en réserve ou RAN.',c:['110000','120000']},
+    {id:'capital',l:'Capital social 101000 — vérification Kbis',d:'50 000 €. Conforme Kbis récent. Commentaire sur le compte 101.',c:['101000']},
+    {id:'cc',l:'C/C associé 455100 — intérêts + convention',d:'42 000 € créditeur. Intérêts taux fiscal 2024 (5,57%) à constater. Convention en DP.',c:['455100']},
+    {id:'provisions',l:'Provisions pour risques (15xxx)',d:'Litige potentiel (avocats × 3 : +6 000 €). Évaluer risque avec client. Justificatif dans dossier.',c:['622700']},
+    {id:'variation',l:'Variation capitaux propres — FT variation capital.xlsx',d:'Remplir FT. Expliquer mouvements : résultat N-1 affecté, augmentation capital éventuelle.',c:['101000','106100']},
+  ],alerts:[{t:'info',m:'Capitaux propres positifs. CP hors résultat N : 83 450 €. Résultat N estimé : 66 487 €.'},{t:'warn',m:'C/C associé 42 000 € créditeur. Intérêts 5,57% à constater (2 334 €).'}],
+  verify:['Distribution dividendes → Y/JURIDIQUE/AG/DIVIDENDES','Capital conforme Kbis','CP négatifs : procédure d\'alerte','Provision risques litige évaluée'],
+  note:['Résultat net estimé : 66 487 €','C/C associé : intérêts 5,57% à constater','Provision litige potentiel à évaluer','CP totaux après résultat : ~149 937 €']},
+};
+
+function rCycle(cid){
+  const cy=CYCLES[cid];if(!cy)return '<p>Cycle introuvable.</p>';
+  const set=ST.cycles[cid];const tot=cy.tasks.length;const done=set.size;const pct=Math.round(done/tot*100);
+  let h=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div style="width:44px;height:44px;border-radius:10px;background:rgba(79,158,255,.12);border:1px solid rgba(79,158,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${cy.ic}</div><div><div style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:#fff">${cy.t}</div><div style="font-size:11px;color:var(--txt2)">BATIPRO SAS · 31/12/2024</div></div></div>`;
+  cy.alerts.forEach(a=>{h+=`<div class="alert ${a.t==='error'?'ae':a.t==='warn'?'aw':'ai'}"><span class="a-ico">${a.t==='error'?'🔴':a.t==='warn'?'🟡':'🔵'}</span><div>${a.m}</div></div>`;});
+  h+=`<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%" id="pf-${cid}"></div></div><span class="prog-pct" id="pp-${cid}">${pct}%</span><span class="prog-lbl" id="pl-${cid}">${done}/${tot}</span></div>`;
+  h+=`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);margin-bottom:8px">📝 Tâches à effectuer</div>`;
+  cy.tasks.forEach(task=>{
+    const isDone=set.has(task.id);
+    const ann=ST.annot[cid+'_'+task.id]||'';
+    const chips=task.c.map(n=>`<span class="chip cbl" onclick="event.stopPropagation();nav('balance',null);setTimeout(()=>{const el=document.querySelector('.srch input');if(el){el.value='${n}';fBal('${n}');}},200)">⚖️ ${n}</span>${GL[n]?`<span class="chip cgr" onclick="event.stopPropagation();openGLM('${n}')">📖 GL</span>`:''}`).join('');
+    h+=`<div class="chkrow ${isDone?'done':''}" id="cr-${cid}-${task.id}" onclick="togTask('${cid}','${task.id}')">
+      <div class="chkbox">${isDone?SVG_CHK:''}</div>
+      <div style="flex:1">
+        <div class="chkl">${task.l}</div>
+        <div class="chkd">${task.d}</div>
+        ${chips?`<div class="chklinks">${chips}</div>`:''}
+      </div>
+    </div>
+    <div style="padding:0 12px 6px 12px" onclick="event.stopPropagation()">
+      <div class="annot"><textarea rows="1" placeholder="📝 Annotation, observation, référence…" onfocus="this.rows=3" onblur="if(!this.value)this.rows=1" onchange="ST.annot['${cid}_${task.id}']=this.value;save()">${ann}</textarea></div>
+    </div>`;
+  });
+  h+=`<div class="panel" style="margin-top:14px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 13px">`;
+  h+=`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--orange);margin-bottom:7px">⚠️ À vérifier</div>${cy.verify.map(v=>`<div style="display:flex;gap:5px;padding:4px 0;font-size:11px;color:var(--txt2);border-bottom:1px solid var(--b1)"><span style="color:var(--orange)">›</span>${v}</div>`).join('')}</div>`;
+  h+=`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);margin-bottom:7px">📝 Note de synthèse</div>${cy.note.map(n=>`<div style="display:flex;gap:5px;padding:4px 0;font-size:11px;color:var(--txt2);border-bottom:1px solid var(--b1)"><span style="color:var(--green)">›</span>${n}</div>`).join('')}</div>`;
+  h+=`</div></div>`;
+  h+=`<div style="display:flex;gap:6px;margin-top:10px"><button class="btn bg bsm" onclick="resetCyc('${cid}')">🔄 Réinitialiser</button><button class="btn bg bsm" onclick="checkAllCyc('${cid}')">✅ Tout cocher</button></div>`;
+  return h;
+}
+function togTask(cid,tid){
+  const set=ST.cycles[cid];set.has(tid)?set.delete(tid):set.add(tid);save();
+  const el=document.getElementById(`cr-${cid}-${tid}`);if(el){el.classList.toggle('done',set.has(tid));const box=el.querySelector('.chkbox');if(box)box.innerHTML=set.has(tid)?SVG_CHK:'';}
+  updateCycProg(cid);updateBadges();
+}
+function updateCycProg(cid){
+  const cy=CYCLES[cid];const d=ST.cycles[cid].size;const t=cy.tasks.length;const p=Math.round(d/t*100);
+  const pf=document.getElementById('pf-'+cid);const pp=document.getElementById('pp-'+cid);const pl=document.getElementById('pl-'+cid);
+  if(pf)pf.style.width=p+'%';if(pp)pp.textContent=p+'%';if(pl)pl.textContent=`${d}/${t}`;
+}
+function resetCyc(cid){ST.cycles[cid]=new Set();save();document.getElementById('page').innerHTML=rCycle(cid);updateBadges();}
+function checkAllCyc(cid){CYCLES[cid].tasks.forEach(t=>ST.cycles[cid].add(t.id));save();document.getElementById('page').innerHTML=rCycle(cid);updateBadges();}
+
+// ═══ BADGES & WF ══════════════════════════════════════════════════════
+function updateBadges(){
+  Object.keys(CYCLES).forEach(cid=>{
+    const nb=document.getElementById('nb-'+cid);if(!nb)return;
+    const d=ST.cycles[cid].size,t=CYCLES[cid].tasks.length;
+    nb.textContent=`${d}/${t}`;nb.className='nb '+(d===t?'ok':d>0?'w':'');
+  });
+  const fl_d=FL_ITEMS.filter(i=>ST.fl[i.id]==='ok').length;
+  const nb_fl=document.getElementById('nb-fl');
+  if(nb_fl){nb_fl.textContent=fl_d===FL_ITEMS.length?'Complet':'Collab';nb_fl.className='nb '+(fl_d===FL_ITEMS.length?'ok':'w');}
+}
+
+
+// RELEVE BANCAIRE
+const RELEVE = [
+  {d:"02/01/24",l:"SOLDE AU 01/01/2024",deb:0,cre:98420,ref:"AN",cat:"an"},
+  {d:"10/01/24",l:"VIR RECU RODIN IMMO FACT 23104",deb:0,cre:18400,ref:"VIR001",cat:"encaiss"},
+  {d:"15/01/24",l:"CHQ 0412 MATEBAT",deb:14200,cre:0,ref:"CHQ0412",cat:"paiement"},
+  {d:"22/01/24",l:"PRELVT LOYER ATELIER JANV 24",deb:3000,cre:0,ref:"PRLV01",cat:"paiement"},
+  {d:"31/01/24",l:"VIR SALAIRES JANV 2024",deb:34820,cre:0,ref:"VIR021",cat:"salaire"},
+  {d:"05/02/24",l:"PRELVT IMPOTS TVA DEC 2023",deb:3180,cre:0,ref:"FISC01",cat:"fiscal"},
+  {d:"14/02/24",l:"REM CHQ 0118 CLI MOREAU",deb:0,cre:24600,ref:"CHQ0118",cat:"encaiss"},
+  {d:"28/02/24",l:"PRELVT URSSAF FEV 2024",deb:18420,cre:0,ref:"PRLV02",cat:"social"},
+  {d:"15/03/24",l:"VIR RECU BOUYGUES IMMO",deb:0,cre:48200,ref:"VIR042",cat:"encaiss"},
+  {d:"20/03/24",l:"VIR PROBTP SOUS-TRAITANT",deb:22400,cre:0,ref:"VIR043",cat:"paiement"},
+  {d:"31/03/24",l:"VIR SALAIRES MARS 2024",deb:35200,cre:0,ref:"VIR051",cat:"salaire"},
+  {d:"10/06/24",l:"VIR RECU MAIRIE CARCASSONNE",deb:0,cre:42000,ref:"VIR102",cat:"encaiss"},
+  {d:"30/09/24",l:"VIR RECU DALKIA SA",deb:0,cre:38400,ref:"VIR218",cat:"encaiss"},
+  {d:"15/11/24",l:"PRELVT REMB EMPRUNT BNP",deb:6960,cre:0,ref:"PRLV44",cat:"emprunt"},
+  {d:"31/12/24",l:"VIR SALAIRES DEC 2024",deb:35200,cre:0,ref:"VIR312",cat:"salaire"},
+  {d:"28/12/24",l:"CHQ 0698 MATEBAT FACT NOV",deb:4200,cre:0,ref:"CHQ0698",cat:"transit"},
+  {d:"30/12/24",l:"CHQ 0701 LOXAM DEC 2024",deb:1680,cre:0,ref:"CHQ0701",cat:"transit"},
+  {d:"31/12/24",l:"VIR NEXITY EN ATTENTE COMPTA",deb:0,cre:3520,ref:"VIR401",cat:"attente"},
+];
+var releveState={};
+try{var _rs=localStorage.getItem("lcc4_rel");if(_rs)releveState=JSON.parse(_rs);}catch(e){}
+function saveRel(){try{localStorage.setItem("lcc4_rel",JSON.stringify(releveState));}catch(e){}}
+function mkChk(pt){
+  if(pt)return '<div style="width:13px;height:13px;border-radius:3px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff">&#10003;</div>';
+  return '<div style="width:13px;height:13px;border-radius:3px;border:1.5px solid var(--b2)"></div>';
+}
+function rReleve(){
+  var solde=0;
+  var rows=RELEVE.map(function(r){
+    if(r.cat==="an"){solde=r.cre;}else{solde+=r.cre-r.deb;}
+    return {d:r.d,l:r.l,deb:r.deb,cre:r.cre,ref:r.ref,cat:r.cat,solde:solde};
+  });
+  var gl512=GL["512100"].e;
+  var total_pt=RELEVE.filter(function(r){return r.cat!=="an";}).length;
+  var pointed=Object.keys(releveState).filter(function(k){return releveState[k];}).length;
+  var h="";
+  h+='<div class="alert ai"><span class="a-ico">&#128222;</span><div>Cliquez sur une ligne pour pointer des deux c&#244;t&#233;s. La r&#233;f&#233;rence commune (VIR001, CHQ0412&#8230;) est le lien entre le relev&#233; et le GL.</div></div>';
+  h+='<div class="krow c4"><div class="kpi"><div class="kl">Solde relev&#233; BNP</div><div class="kv">126 940 &#8364;</div></div><div class="kpi"><div class="kl">Solde GL 512100</div><div class="kv">124 580 &#8364;</div></div><div class="kpi"><div class="kl">Point&#233;es</div><div class="kv ku">'+pointed+"/"+total_pt+'</div></div><div class="kpi"><div class="kl">&#201;cart r&#233;siduel</div><div class="kv kw">2 360 &#8364;</div></div></div>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
+  h+='<div class="panel" style="margin:0"><div class="phd" style="background:#111827"><div style="width:26px;height:26px;border-radius:5px;background:#00a651;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px">B</div><div><div style="font-size:11px;font-weight:700;color:#fff">Relev&#233; BNP Paribas</div><div style="font-size:9px;color:var(--txt2)">01/01&#8211;31/12/2024</div></div><span style="font-family:var(--mono);font-size:10px;color:var(--acc2);margin-left:auto">126 940 &#8364;</span></div>';
+  h+='<div style="overflow-y:auto;max-height:calc(100vh - 310px)"><table class="tbl" style="font-size:11px"><thead><tr><th style="width:20px"></th><th style="width:62px">Date</th><th>Libell&#233;</th><th class="r" style="width:72px">D&#233;bit</th><th class="r" style="width:72px">Cr&#233;dit</th><th class="r" style="width:72px">Solde</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];var pt=releveState[r.ref]||false;var isAN=r.cat==="an";var isTr=r.cat==="transit";var isAt=r.cat==="attente";
+    var bg=pt?"background:rgba(64,192,87,.07);":isTr?"background:rgba(250,82,82,.07);":isAt?"background:rgba(255,212,59,.06);":"";
+    var bl=pt?"border-left:3px solid var(--green);":isTr?"border-left:3px solid var(--red);":isAt?"border-left:3px solid var(--yellow);":"border-left:3px solid transparent;";
+    var oc=isAN?"":" onclick=\"togRel('"+r.ref+"')\"";
+    h+="<tr style=\""+bg+(isAN?"":"cursor:pointer;")+"\""+oc+"><td style=\"padding:4px 5px;"+bl+"\">"+(isAN?"":isTr?"<span style=\"color:var(--red)\">&#9203;</span>":isAt?"<span style=\"color:var(--yellow)\">&#9888;</span>":mkChk(pt))+"</td>";
+    h+="<td style=\"font-family:var(--mono);font-size:9px;color:var(--txt2);padding:5px\">"+r.d+"</td>";
+    var lc=isAN?"color:var(--txt2);":isTr?"color:#ff8787;":isAt?"color:var(--yellow);":"";
+    h+="<td style=\"font-size:10px;padding:5px;"+lc+"\">"+r.l+"</td>";
+    h+="<td class=\"r\" style=\"padding:5px\">"+(r.deb?"<span style=\"font-family:var(--mono);font-size:10px;color:#ff8787\">"+r.deb.toLocaleString("fr-FR")+"</span>":"<span class=\"nz\">&mdash;</span>")+"</td>";
+    h+="<td class=\"r\" style=\"padding:5px\">"+(r.cre?"<span style=\"font-family:var(--mono);font-size:10px;color:#8ce99a\">"+r.cre.toLocaleString("fr-FR")+"</span>":"<span class=\"nz\">&mdash;</span>")+"</td>";
+    h+="<td class=\"r\" style=\"padding:5px;font-family:var(--mono);font-size:10px;"+(r.solde>=0?"color:var(--acc2)":"color:var(--red)")+"\">"+r.solde.toLocaleString("fr-FR")+"</td></tr>";
+  }
+  h+="</tbody></table></div></div>";
+  h+='<div class="panel" style="margin:0"><div class="phd"><h3 style="font-size:11px">Grand Livre &mdash; 512100 BNP</h3><span style="font-family:var(--mono);font-size:10px;color:var(--acc2);margin-left:auto">124 580 &#8364;</span></div>';
+  h+='<div style="overflow-y:auto;max-height:calc(100vh - 310px)"><table class="tbl" style="font-size:11px"><thead><tr><th style="width:20px"></th><th style="width:62px">Date</th><th>Libell&#233;</th><th style="width:55px">R&#233;f.</th><th class="r" style="width:68px">D&#233;bit</th><th class="r" style="width:68px">Cr&#233;dit</th></tr></thead><tbody>';
+  for(var j=0;j<gl512.length;j++){
+    var e=gl512[j];var pt2=releveState[e.r]||false;var onRel=RELEVE.some(function(rv){return rv.ref===e.r;});
+    var bg2=pt2?"background:rgba(64,192,87,.07);":"";
+    var bl2=pt2?"border-left:3px solid var(--green);":(!onRel?"border-left:3px solid var(--yellow);":"border-left:3px solid transparent;");
+    h+="<tr style=\""+bg2+"cursor:pointer;\" onclick=\"togRel('"+e.r+"')\"><td style=\"padding:4px 5px;"+bl2+"\">"+(pt2?mkChk(true):(!onRel?"<span style=\"color:var(--yellow)\">&#9888;</span>":mkChk(false)))+"</td>";
+    h+="<td style=\"font-family:var(--mono);font-size:9px;color:var(--txt2);padding:5px\">"+e.d+"</td><td style=\"font-size:10px;padding:5px\">"+e.l+"</td>";
+    h+="<td style=\"font-family:var(--mono);font-size:9px;color:var(--blue);padding:5px\">"+e.r+"</td>";
+    h+="<td class=\"r\" style=\"padding:5px\">"+(e.db?"<span style=\"font-family:var(--mono);font-size:10px;color:#74c0fc\">"+e.db.toLocaleString("fr-FR")+"</span>":"<span class=\"nz\">&mdash;</span>")+"</td>";
+    h+="<td class=\"r\" style=\"padding:5px\">"+(e.cr?"<span style=\"font-family:var(--mono);font-size:10px;color:#8ce99a\">"+e.cr.toLocaleString("fr-FR")+"</span>":"<span class=\"nz\">&mdash;</span>")+"</td></tr>";
+  }
+  h+="</tbody></table></div></div></div>";
+  h+='<div style="display:flex;gap:10px;margin-top:11px;align-items:center"><span style="font-size:10px;color:var(--txt2)">L&#233;gende :</span><span style="font-size:10px;color:var(--green)">&#9646; Point&#233;</span><span style="font-size:10px;color:var(--red)">&#9203; Transit</span><span style="font-size:10px;color:var(--yellow)">&#9888; Attente</span><button class="btn bg bsm" style="margin-left:auto" onclick="autoRel()">Auto</button><button class="btn bg bsm" onclick="clearRel()">Effacer</button></div>';
+  return h;
+}
+function togRel(ref){if(!ref||ref==="AN")return;releveState[ref]=!releveState[ref];saveRel();document.getElementById("page").innerHTML=rReleve();}
+function autoRel(){RELEVE.forEach(function(r){if(r.cat!=="transit"&&r.cat!=="attente"&&r.cat!=="an")releveState[r.ref]=true;});saveRel();document.getElementById("page").innerHTML=rReleve();}
+function clearRel(){releveState={};saveRel();document.getElementById("page").innerHTML=rReleve();}
+
+
+// INIT
+nav("dp",document.querySelector(".nav-btn"));
+updateBadges();updateWF();
+
+</script>
+</body>
+</html>
